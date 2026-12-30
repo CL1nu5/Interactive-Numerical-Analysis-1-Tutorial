@@ -15,12 +15,12 @@ function farbe(src) {
       const n = /^\d[\w.]*?(?=[^\w.]|\.[*/^\\']|$)/.exec(z.slice(i)); if (n) { o += esc(n[0]); i += n[0].length; continue; } o += esc(c); i++; }
     return o; }).join('\n');
 }
-/* editor(code, {label, run, change}) → {el, get, set, fehler(zeile)} */
+/* editor(code, {label, run, change, extra}) → {el, get, set, fehler(zeile)} */
 function editor(code, o = {}) {
-  const h = H_, nr = h('div', { class: 'ednr', 'aria-hidden': 'true' }), pre = h('pre', { 'aria-hidden': 'true' }), ta = h('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': (o.label || 'MATLAB-Code') + '. Strg+Enter führt aus. Escape und dann Tab verlässt das Feld.' });
+  const h = H_, nr = h('div', { class: 'ednr', 'aria-hidden': 'true' }), pre = h('pre', { 'aria-hidden': 'true' }), ta = h('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': (o.label || 'MATLAB-Code') + '. Strg+Enter führt aus. Bei Vorschlägen: Pfeiltasten wählen, Tab übernimmt. Escape und dann Tab verlässt das Feld.' });
   const el = h('div', { class: 'ed' }, nr, h('div', { class: 'edin' }, pre, ta)); let bad = 0, frei = false;
   const mal = () => { pre.innerHTML = farbe(ta.value) + (ta.value.endsWith('\n') || !ta.value ? ' ' : ''); const n = ta.value.split('\n').length; nr.innerHTML = Array.from({ length: n }, (_, i) => i + 1 === bad ? `<b>${i + 1}</b>` : `<span>${i + 1}</span>`).join(''); };
-  const ein = (t, a, b) => { ta.setRangeText(t, a, b, 'end'); ta.dispatchEvent(new Event('input')); };
+  const ein = (t, a, b) => VORSCHLAG.setze(ta, t, a, b);
   ta.value = code; ta.oninput = () => { bad = 0; mal(); o.change && o.change(ta.value); };
   ta.onkeydown = e => { const s = ta.selectionStart, t = ta.selectionEnd, v = ta.value;
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); o.run && o.run(); return; }
@@ -30,6 +30,9 @@ function editor(code, o = {}) {
       if (/^\s+(end|else|elseif|case|otherwise|catch)\b/.test(z)) { const a = v.lastIndexOf('\n', s - 1) + 1, vor = v.slice(0, a).split('\n').filter(q => q.trim()).pop() || ''; const soll = /^\s*/.exec(vor)[0].length + (auf.test(vor) && !/\bend\s*;?\s*(%.*)?$/.test(vor) ? 4 : 0); if (ind.length >= 4 && ind.length === soll) { ein(z.slice(4), a, s); ind = ind.slice(4); return e.shiftKey || ein('\n' + ind + (auf.test(z) ? '    ' : ''), ta.selectionStart, ta.selectionStart); } }
       if (/^\s*(if|for|while|function|switch|else|elseif|case|otherwise|try)\b/.test(z) && !/\bend\s*;?\s*(%.*)?$/.test(z)) ind += '    '; ein('\n' + ind, s, t); }
     if (e.key !== 'Shift') frei = false; };
+  /* Rechteck der Textstelle p, gemessen am eingefärbten Text; null, wenn sie aus dem Feld gescrollt ist */
+  const ort = p => { const w = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); let k, n; while ((n = w.nextNode())) { k = n; if (p < n.length) break; p -= n.length; } if (!k) return null; const r = document.createRange(); r.setStart(k, n ? p : k.length - 1); r.setEnd(k, n ? p + 1 : k.length); const q = r.getBoundingClientRect(), b = { left: n ? q.left : q.right, top: q.top, bottom: q.bottom }, e = el.getBoundingClientRect(); return b.bottom < e.top || b.top > e.bottom ? null : b; };
+  VORSCHLAG.verbinde(ta, { ort, extra: o.extra });
   mal(); return { el, ta, get: () => ta.value, set: v => { ta.value = v; bad = 0; mal(); o.change && o.change(v); }, fehler: z => { bad = z; mal(); } };
 }
 window.EDITOR = editor; window.FARBE = farbe;

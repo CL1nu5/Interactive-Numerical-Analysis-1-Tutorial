@@ -9,7 +9,7 @@ Interaktives Lernprogramm zur Vorlesung Numerik 1. Läuft komplett im Browser, o
 ## Was drin ist
 
 - **34 Lektionen** von MATLAB-Grundlagen über Interpolation und Integration bis zu nichtlinearen Gleichungen
-- **Codefelder**, die du direkt ändern und ausführen kannst
+- **Codefelder**, die du direkt ändern und ausführen kannst, mit Autovervollständigung und Parameterhinweisen
 - **Übungen** mit automatischer Prüfung
 - **Prüfungstraining** mit Zufallszahlen und Verständnisfragen
 - **Labor** zum freien Ausprobieren, mit Plots und Workspace
@@ -30,6 +30,7 @@ Interaktives Lernprogramm zur Vorlesung Numerik 1. Läuft komplett im Browser, o
 | `index.html`, `css/style.css` | Seite und Gestaltung |
 | `js/app.js`, `js/editor.js` | Navigation, Lektionen, Übungen, Labor, Training, Codefeld |
 | `js/lektionen/teil1.js` bis `teil9.js` | die Lektionstexte |
+| `js/vorschlag.js`, `js/signaturen.js` | Autovervollständigung, Klammerpaare und Parameterhinweise; Parameter je Funktion |
 | `js/widgets.js` | interaktive Grafiken |
 | `js/training.js` | Rechenaufgaben mit Zufallszahlen, Verständnisfragen |
 | `js/referenz.js` | Befehle, Formeln, deutsche Erklärungen zu Fehlermeldungen |
