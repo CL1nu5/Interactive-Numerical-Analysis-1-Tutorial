@@ -1,4 +1,4 @@
-/* Format: siehe LIESMICH.md. ‹x› = Code im Text, $x$ = Formel, ::: art … ::: = Baustein */
+/* Format: siehe README.md. ‹x› = Code im Text, $x$ = Formel, ::: art … ::: = Baustein */
 K(1, 'MATLAB-Grundlagen', 'Rechnen, Matrizen, Schleifen, Funktionen, Plots', [
 L('m-start', 'Rechnen und Variablen', 'Teil 1, Folien 9–14', String.raw`
 MATLAB steht für *Matrix Laboratory*. Du tippst einen Befehl, MATLAB rechnet ihn numerisch aus. Alle grauen Felder auf dieser Seite sind echte Editoren: Code ändern, ausführen, Ergebnis ansehen.
