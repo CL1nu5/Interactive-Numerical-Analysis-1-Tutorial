@@ -12,6 +12,8 @@ Drei Regeln decken das meiste ab:
 - ‹%› beginnt einen Kommentar, ‹...› am Zeilenende setzt den Befehl in der nächsten Zeile fort.
 - Namen beginnen mit einem Buchstaben. Groß- und Kleinschreibung zählt: ‹Fehler› und ‹fehler› sind zwei Variablen.
 - Dezimalzahlen brauchen einen Punkt. ‹1,5› sind zwei Befehle: ‹1› und ‹5›.
+- Zehnerpotenzen schreibst du mit ‹e›: ‹1e-12› ist $10^{-12}$, ‹2.5e3› ist 2500. Mit der Eulerschen Zahl hat das nichts zu tun, die bekommst du mit ‹exp(1)›.
+- ‹sqrt› ist die Wurzel, ‹sin› der Sinus im Bogenmaß, ‹pi› die Kreiszahl. Oben in jeder Lektion klappst du unter „Befehle in dieser Lektion“ alle Befehle mit Erklärung auf.
 ### Anzeige ist nicht Genauigkeit
 MATLAB rechnet immer mit rund 16 gültigen Stellen, zeigt aber nur 5 davon. ‹format› ändert ausschließlich die Anzeige.
 ::: code
@@ -37,7 +39,7 @@ sin(pi/6)
 :::
 | Befehl | Wirkung |
 |---|---|
-| ‹clc› | Command Window leeren |
+| ‹clc› | Command Window leeren (das Fenster, in dem du Befehle eintippst) |
 | ‹clear› / ‹clear x› | alle Variablen / nur x löschen |
 | ‹close all› | alle Grafikfenster schließen |
 | ‹whos› | Variablen mit Größe und Typ auflisten |
@@ -66,7 +68,7 @@ Was macht ‹format long›?
 - MATLAB rechnet ab jetzt mit mehr Stellen.
 + MATLAB zeigt mehr Stellen an, rechnet aber wie vorher.
 - MATLAB speichert Variablen als ‹single›.
-= ‹format› betrifft nur die Ausgabe. Gerechnet wird immer in ‹double›, solange du keinen anderen Typ wählst.
+= ‹format› betrifft nur die Ausgabe. Gerechnet wird immer in ‹double› (rund 16 Stellen), solange du keinen anderen Typ wie ‹single› (rund 7 Stellen) wählst. Mehr dazu in [[f-gleitpunkt]].
 :::
 `),
 L('m-matrix', 'Vektoren und Matrizen', 'Teil 1, Folie 11 (Vektoren_Matrizen.m)', String.raw`
@@ -81,17 +83,19 @@ b'                   % Apostroph transponiert
 ::: code
 x = 0:0.25:1         % Start:Schrittweite:Ende
 t = linspace(0,1,5)  % 5 Punkte, Ende garantiert dabei
-E = eye(2)
-N = zeros(2,3)
-D = diag([1 2 3])
+E = eye(2)           % Einheitsmatrix
+N = zeros(2,3)       % 2x3-Matrix aus Nullen, ones(2,3) nimmt Einsen
+D = diag([1 2 3])    % Diagonalmatrix
 :::
 ::: merke ‹a:h:b› oder ‹linspace›?
 Kennst du die Schrittweite $h$, nimm ‹a:h:b›. Kennst du die Anzahl der Punkte, nimm ‹linspace(a,b,n)›. Für $n$ Teilintervalle brauchst du $n+1$ Punkte, also ‹linspace(a,b,n+1)›.
 :::
 ### Zugriff auf Elemente
 Der erste Index ist 1, nicht 0. In den Formeln der Vorlesung beginnt die Zählung bei $x_0$: Beim Programmieren wird daraus ‹x(1)›. Diese Verschiebung ist die häufigste Fehlerquelle.
+
+Wie groß etwas ist, sagen dir ‹numel(x)› (Anzahl der Elemente) und ‹size(A)› (Zeilen und Spalten). ‹ones(m,n)› liefert eine Matrix aus Einsen.
 ::: code
-A = magic(4)
+A = magic(4)         % magisches Quadrat, hier nur als Beispielmatrix
 A(2,3)               % Zeile 2, Spalte 3
 A(2,:)               % ganze Zeile 2
 A(:,end)             % letzte Spalte
@@ -118,7 +122,7 @@ u'*v                 % dyadisches Produkt (3x3-Matrix)
 ‹u*v› mit zwei Zeilenvektoren liefert „Incorrect dimensions for matrix multiplication“. Frag dich dann: Wollte ich elementweise rechnen (Punkt fehlt) oder ein Skalarprodukt (‹'› fehlt)?
 :::
 ::: aufgabe vektor|Funktionswerte ohne Schleife
-Erzeuge einen Vektor ‹x› mit 11 gleichmäßig verteilten Punkten in $[0,2]$ und berechne dazu ‹y› mit $y=x^2\,e^{-x}$. Speichere in ‹s› die Summe aller $y$-Werte, die größer als 0.3 sind.
+Erzeuge einen Vektor ‹x› mit 11 gleichmäßig verteilten Punkten in $[0,2]$ und berechne dazu ‹y› mit $y=x^2\,e^{-x}$. Speichere in ‹s› die Summe aller $y$-Werte, die größer als 0.3 sind. $e^x$ heißt in MATLAB ‹exp(x)›, aufsummiert wird mit ‹sum›.
 --- start
 x =
 y =
@@ -136,7 +140,7 @@ Zwischen ‹x.^2› und ‹exp(-x)› stehen zwei Vektoren, also ‹.*›.
 ‹y>0.3› liefert einen logischen Vektor. Damit kannst du ‹y› direkt indizieren: ‹y(y>0.3)›.
 :::
 ::: aufgabe tridiag|Tridiagonalmatrix
-Bei Splines taucht immer wieder eine Tridiagonalmatrix auf. Erzeuge für ‹n = 5› die Matrix ‹A› mit 4 auf der Hauptdiagonale und 1 auf beiden Nebendiagonalen, ohne Schleife.
+Bei Splines ([[i-spline]]) taucht immer wieder eine Tridiagonalmatrix auf: Nur die Hauptdiagonale und die beiden Diagonalen direkt daneben sind besetzt. Erzeuge für ‹n = 5› die Matrix ‹A› mit 4 auf der Hauptdiagonale und 1 auf beiden Nebendiagonalen, ohne Schleife.
 --- start
 n = 5;
 A =
@@ -153,7 +157,7 @@ Die Nebendiagonale ist um ein Element kürzer: ‹ones(n-1,1)›.
 :::
 `),
 L('m-steuerung', 'Verzweigungen und Schleifen', 'Teil 1, Folie 11 (Kontrollstrukturen.m)', String.raw`
-‹if›, ‹for› und ‹while› enden immer mit ‹end›. Klammern um die Bedingung sind nicht nötig.
+‹if›, ‹for› und ‹while› enden immer mit ‹end›. Klammern um die Bedingung sind nicht nötig. ‹disp› gibt einen Text oder Wert aus.
 ::: code
 x = -3;
 if x > 0
@@ -164,8 +168,9 @@ else
     disp('negativ')
 end
 :::
-Vergleiche: ‹==›, ‹~=› (ungleich), ‹<›, ‹<=›. Logik: ‹&&› (und), ‹||› (oder), ‹~› (nicht). Ein einzelnes ‹=› ist eine Zuweisung.
+Vergleiche: ‹==›, ‹~=› (ungleich), ‹<›, ‹<=›. Logik: ‹&&› (und), ‹||› (oder), ‹~› (nicht). Ein einzelnes ‹=› ist eine Zuweisung. Das Ergebnis eines Vergleichs ist ein logischer Wert: ‹true› (angezeigt als 1) oder ‹false› (angezeigt als 0).
 ### for: Anzahl der Durchläufe steht fest
+‹fprintf› gibt Text mit eingesetzten Zahlen aus: ‹%d› ist der Platz für eine ganze Zahl, ‹%.6f› für eine Kommazahl mit 6 Nachkommastellen, ‹\n› beginnt eine neue Zeile. Ausführlich in [[m-ausgabe]].
 ::: code
 s = 0;
 for k = 1:5
@@ -174,7 +179,7 @@ for k = 1:5
 end
 :::
 ### while: Anzahl hängt vom Ergebnis ab
-Iterative Verfahren laufen, bis die Genauigkeit reicht. Bau immer eine Obergrenze ein, sonst läuft eine divergente Iteration endlos.
+Iterative Verfahren laufen, bis die Genauigkeit reicht. Bau immer eine Obergrenze ein, sonst läuft eine divergente Iteration (eine, die sich keinem Wert nähert) endlos. ‹abs› ist der Betrag. Mit ‹break› verlässt du eine Schleife sofort, auch mitten im Durchlauf.
 ::: code
 % Wurzel aus 2 mit dem Heron-Verfahren
 x = 1; k = 0; kmax = 50;
@@ -185,7 +190,7 @@ end
 fprintf('%.15f nach %d Schritten\n', x, k)
 :::
 ::: merke Grundgerüst jeder Iteration
-Startwert, Abbruchbedingung **und** Maximalzahl. Dieses Gerüst brauchst du in Teil 8 für Fixpunkt-, Newton- und Sekantenverfahren unverändert.
+Startwert, Abbruchbedingung **und** Maximalzahl. Dieses Gerüst brauchst du in [[n-fix|Kapitel 8]] für Fixpunkt-, Newton- und Sekantenverfahren unverändert.
 :::
 ### Oft geht es ohne Schleife
 MATLAB ist für Matrizen gebaut. Rechnungen mit ganzen Vektoren sind kürzer und bei großen Daten auch schneller.
@@ -195,6 +200,8 @@ sum(1./k.^2)         % ersetzt die for-Schleife von oben
 cumsum(1./k.^2)      % alle Zwischensummen
 :::
 ::: aufgabe eps|Maschinengenauigkeit selbst bestimmen
+Der Rechner speichert nur rund 16 Stellen. Addierst du etwas sehr Kleines zu 1, kommt deshalb wieder genau 1 heraus. Der Abstand von 1 zur nächstgrößeren Zahl, die er speichern kann, heißt in MATLAB ‹eps› (von *epsilon*) und ist etwa $2.2\cdot10^{-16}$. Warum das so ist, steht in [[f-gleitpunkt]]. Hier findest du ‹eps› selbst.
+
 Halbiere ‹e› so lange, wie $1+\frac{e}{2}$ im Rechner noch größer als 1 ist. Starte mit ‹e = 1›. Das Ergebnis muss mit der eingebauten Konstante ‹eps› übereinstimmen.
 --- start
 e = 1;
@@ -219,7 +226,7 @@ Wie oft läuft ‹for k = 5:1›?
 - Fünfmal, rückwärts
 + Gar nicht
 - Endlos
-= ‹5:1› ist ein leerer Vektor, weil die Schrittweite 1 ist. Rückwärts zählst du mit ‹5:-1:1›. Das brauchst du für die Rückwärtssubstitution.
+= ‹5:1› ist ein leerer Vektor, weil die Schrittweite 1 ist. Rückwärts zählst du mit ‹5:-1:1›. Das brauchst du für die Rückwärtssubstitution in [[l-lu]].
 :::
 `),
 L('m-funktionen', 'Funktionen schreiben', 'Teil 1, Folien 12–14', String.raw`
@@ -234,8 +241,9 @@ g = @(x) a*x;                % a wird jetzt eingefroren
 a = 100;
 g(2)
 :::
-Das ‹f› ist ein *Function Handle*. Du kannst es wie eine Zahl an andere Funktionen übergeben, zum Beispiel ‹integral(f,0,1)›. Vorhandene Funktionen übergibst du mit ‹@›: ‹integral(@sin,0,pi)›.
+Das ‹f› ist ein *Function Handle*. Du kannst es wie eine Zahl an andere Funktionen übergeben, zum Beispiel ‹integral(f,0,1)› für $\int_0^1f(x)\,dx$ (mehr in [[q-adaptiv]]). Vorhandene Funktionen übergibst du mit ‹@›: ‹integral(@sin,0,pi)›.
 ### Funktionen mit mehreren Zeilen
+Das Beispiel berechnet zwei Fehlermaße: Der absolute Fehler ist die Abweichung selbst, der relative teilt sie durch den exakten Wert ([[f-gleitpunkt]]). ‹%.3e› zeigt eine Zahl als Zehnerpotenz.
 ::: code
 [ea, er] = fehler(pi, 3.14);
 fprintf('absolut %.3e, relativ %.3e\n', ea, er)
@@ -266,7 +274,7 @@ function s = summe(a,b,c)
 end
 :::
 ::: aufgabe horner|Horner-Schema
-Schreibe eine Funktion ‹horner(p,x)›, die das Polynom mit den Koeffizienten ‹p› (höchste Potenz zuerst, wie bei ‹polyval›) auswertet. Verwende die Rekursion $s \leftarrow s\cdot x + p_i$. Sie soll auch für einen Vektor ‹x› funktionieren.
+Schreibe eine Funktion ‹horner(p,x)›, die das Polynom mit den Koeffizienten ‹p› auswertet. Die höchste Potenz steht zuerst: ‹[1 2 3]› bedeutet $x^2+2x+3$. (Die fertige MATLAB-Funktion dafür heißt ‹polyval›.) Das Horner-Schema klammert geschickt aus, $x^2+2x+3=(1\cdot x+2)\cdot x+3$, und braucht so keine Potenzen. Verwende die Rekursion $s \leftarrow s\cdot x + p_i$. Sie soll auch für einen Vektor ‹x› funktionieren.
 --- start
 horner([1 2 3], 2)      % erwartet: 11
 
@@ -294,7 +302,7 @@ Damit Vektoren klappen: ‹s = s.*x + p(i);›
 :::
 `),
 L('m-plot', 'Plotten', 'Teil 1, Folien 15–17', String.raw`
-MATLAB zeichnet Datenpunkte und verbindet sie. Du lieferst zwei gleich lange Vektoren. Je mehr Punkte, desto glatter die Kurve.
+MATLAB zeichnet Datenpunkte und verbindet sie. Du lieferst zwei gleich lange Vektoren. Je mehr Punkte, desto glatter die Kurve. Zusatzwünsche gibst du als Paar aus Name und Wert an, zum Beispiel ‹'LineWidth',2› für die Strichstärke oder bei ‹legend› ‹'Location','southeast'› für den Platz unten rechts.
 ::: code
 x = linspace(0,2*pi,200);
 plot(x, sin(x), 'b-', x, cos(x), 'r--', 'LineWidth', 2)
@@ -312,6 +320,7 @@ legend('sin(x)','cos(x)')
 :::
 Die Kürzel lassen sich mischen: ‹'ro--'› heißt rot, Kreise, gestrichelt. Mit nur einem Marker (‹'ro'›) entfällt die Linie. So zeichnest du Messpunkte.
 ### Mehrere Kurven und mehrere Achsen
+‹subplot(m,n,k)› teilt das Fenster in $m$ Zeilen und $n$ Spalten und zeichnet ins $k$-te Feld.
 ::: code
 x = linspace(0,3,100);
 subplot(1,2,1)
@@ -322,7 +331,7 @@ subplot(1,2,2)
 bar([1 3 2 5]); title('bar')
 :::
 ### Logarithmische Achsen: das Werkzeug für Fehlerplots
-Trägst du den Fehler über $h$ mit ‹loglog› auf, wird aus $\text{Fehler}\approx C\,h^p$ eine Gerade mit Steigung $p$. Die Ordnung eines Verfahrens kannst du dann ablesen.
+‹loglog› zeichnet beide Achsen logarithmisch, ‹semilogy› nur die $y$-Achse. Trägst du den Fehler über der Schrittweite $h$ mit ‹loglog› auf, wird aus $\text{Fehler}\approx C\,h^p$ eine Gerade mit Steigung $p$. Dieses $p$ heißt **Ordnung** des Verfahrens und sagt, wie schnell der Fehler mit $h$ schrumpft ([[d-ordnung]]). Du kannst es dann ablesen.
 ::: code
 h = 10.^(-1:-0.5:-4);
 loglog(h, h, 'o-', h, h.^2, 's-', h, h.^4, 'd-')
@@ -330,10 +339,10 @@ grid on; xlabel('h'); ylabel('Fehler')
 legend('Ordnung 1','Ordnung 2','Ordnung 4','Location','southeast')
 :::
 ### 3D
-‹meshgrid› macht aus zwei Vektoren ein Gitter. Ziehe die Grafik mit der Maus, um sie zu drehen.
+‹meshgrid› macht aus zwei Vektoren ein Gitter, ‹surf› zeichnet darüber eine Fläche, ‹contour› ihre Höhenlinien. Das Beispiel ist die Rosenbrock-Funktion, eine beliebte Testfunktion mit einem schmalen, gebogenen Tal. ‹log10› staucht die großen Werte, damit man es sieht. Ziehe die Grafik mit der Maus, um sie zu drehen.
 ::: code
 [X,Y] = meshgrid(linspace(-2,2,31), linspace(-1,3,31));
-Z = 100*(Y - X.^2).^2 + (1-X).^2;    % Rosenbrock-Funktion aus Teil 8
+Z = 100*(Y - X.^2).^2 + (1-X).^2;    % Rosenbrock-Funktion
 surf(X,Y,log10(Z+1))
 xlabel('x_1'); ylabel('x_2'); title('log_{10}(Rosenbrock + 1)')
 colorbar
@@ -349,7 +358,7 @@ title('Höhenlinien mit Minimum (1,1)')
 Folie 15 sagt „nur Datenplots“. Inzwischen gibt es ‹fplot(@(x) sin(x),[0 2*pi])› und ‹fsurf›. Sie wählen die Punkte selbst. Für einen schnellen Blick auf eine Funktion ist das der kürzeste Weg.
 :::
 ::: aufgabe plot1|Fehlerplot der Exponentialreihe
-Berechne für ‹n = 1:15› den Fehler $\left|e-\sum_{k=0}^{n}\frac{1}{k!}\right|$ im Vektor ‹fehler› und trage ihn mit ‹semilogy› über ‹n› auf. Beschrifte beide Achsen.
+Berechne für ‹n = 1:15› den Fehler $\left|e-\sum_{k=0}^{n}\frac{1}{k!}\right|$ im Vektor ‹fehler› und trage ihn mit ‹semilogy› über ‹n› auf. Beschrifte beide Achsen. Die Fakultät $k!$ heißt ‹factorial(k)›, $e$ ist ‹exp(1)›.
 --- start
 n = 1:15;
 fehler =
@@ -375,7 +384,9 @@ Zeichnen: ‹semilogy(n,fehler,'o-')›, dann ‹xlabel›, ‹ylabel›.
 `),
 L('m-ausgabe', 'Ausgabe, Zeitmessung, Fehlersuche', 'Teil 1, Folie 9', String.raw`
 ### Tabellen mit ‹fprintf›
-Iterationsprotokolle sehen mit ‹fprintf› ordentlich aus. ‹%d› steht für ganze Zahlen, ‹%f› für Kommazahlen, ‹%e› für Zehnerpotenzen, ‹\n› für den Zeilenumbruch.
+Iterationsprotokolle sehen mit ‹fprintf› ordentlich aus. ‹%d› steht für ganze Zahlen, ‹%f› für Kommazahlen, ‹%e› für Zehnerpotenzen, ‹%g› für die kürzere der beiden Formen, ‹%s› für Text, ‹\n› für den Zeilenumbruch. Brauchst du im Text selbst ein Hochkomma, schreib es doppelt: ‹'f''(x)'›.
+
+Das Beispiel protokolliert ein Newton-Verfahren ([[n-newton]]). Hier geht es nur um die Ausgabe.
 ::: code
 x = 1;
 fprintf('%3s %18s %12s\n', 'k', 'x_k', 'Fehler');
@@ -384,12 +395,13 @@ for k = 1:5
     fprintf('%3d %18.15f %12.3e\n', k, x, abs(x - 1.278464542761074));
 end
 :::
-‹%12.3e› bedeutet: 12 Zeichen breit, 3 Nachkommastellen, wissenschaftliche Schreibweise. Reichen die Platzhalter nicht für alle Werte, beginnt ‹fprintf› wieder von vorn. Eine Matrix wird dabei **spaltenweise** abgearbeitet.
+‹%12.3e› bedeutet: 12 Zeichen breit, 3 Nachkommastellen, wissenschaftliche Schreibweise. Ein Minus wie in ‹%-9s› schreibt linksbündig. Reichen die Platzhalter nicht für alle Werte, beginnt ‹fprintf› wieder von vorn. Eine Matrix wird dabei **spaltenweise** abgearbeitet.
 ::: code
 x = 1:3;
 fprintf('x = %d, x^2 = %d\n', [x; x.^2])
 :::
 ### Zeit messen
+‹tic› startet die Stoppuhr, ‹toc› liest sie ab. ‹rand(n)› erzeugt eine $n\times n$-Matrix aus Zufallszahlen zwischen 0 und 1. ‹norm(v)› ist die Länge eines Vektors. ‹norm(y1-y2)› nahe 0 heißt also: Beide Ergebnisse sind gleich.
 ::: code
 n = 300; A = rand(n); x = rand(n,1);
 tic
@@ -404,12 +416,12 @@ tic; y2 = A*x; t2 = toc;
 fprintf('Schleifen: Zeit %.4f s, A*x: Zeit %.6f s\n', t1, t2)
 norm(y1-y2) < 1e-10
 :::
-Beide Varianten brauchen $O(n^2)$ Operationen. ‹A*x› ist trotzdem viel schneller, weil es die Speicherstruktur ausnutzt (Teil 6, Folie 5). Für belastbare Messungen nimm ‹timeit(@() A*x)›.
+Beide Varianten brauchen $O(n^2)$ Operationen. Diese Schreibweise nennt nur das Wachstum: Der Aufwand steigt wie $n^2$, doppeltes $n$ kostet also etwa das Vierfache. ($O(n)$: das Doppelte, $O(n^3)$: das Achtfache.) ‹A*x› ist trotzdem viel schneller, weil es die Speicherstruktur ausnutzt ([[l-lu]]). Für belastbare Messungen nimm ‹timeit(@() A*x)›.
 ### Fehler finden
 ::: tabelle Die häufigsten Meldungen
 | Meldung (gekürzt) | Ursache |
 |---|---|
-| Unrecognized function or variable 'x' | Tippfehler, falsche Großschreibung oder Datei nicht im Pfad |
+| Unrecognized function or variable 'x' | Tippfehler, falsche Großschreibung oder Datei nicht im Pfad (in den Ordnern, die MATLAB durchsucht) |
 | Incorrect dimensions for matrix multiplication | Punkt vergessen (‹.*›) oder transponieren |
 | Arrays have incompatible sizes | Vektoren verschieden lang |
 | Index exceeds the number of array elements | Schleife läuft ein Element zu weit |

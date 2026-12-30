@@ -28,7 +28,7 @@ function o__=eins(k__)
   try, o__=evalc(sprintf('snip_%d',k__)); catch e__, o__=['FEHLER: ' e__.message]; end
 end`);
 const K = Math.min(4, S.length), t0 = Date.now();
-Promise.all(Array.from({ length: K }, (_, q) => new Promise(ok => { const p = spawn(ML, ['-batch', `cd('${tmp}'); laufe(${q},${K},${S.length - 1})`]); let e = ''; p.stderr.on('data', d => e += d); p.stdout.on('data', d => e += d); p.on('close', () => { if (e.trim()) console.log(e.trim().slice(0, 1500)); ok(); }); }))).then(() => {
+Promise.all(Array.from({ length: K }, (_, q) => new Promise(ok => { const p = spawn(ML, ['-batch', `cd('${tmp}'); laufe(${q},${K},${S.length - 1})`]); let e = ''; p.stderr.on('data', d => e += d); p.stdout.on('data', d => e += d); p.on('exit', () => { if (e.trim()) console.log(e.trim().slice(0, 1500)); ok(); }); }))).then(() => {
   let bad = 0; S.forEach((s, i) => { const f = path.join(tmp, `out_${i}.txt`); if (fs.existsSync(f)) REF[key(s)] = fs.readFileSync(f, 'utf8'); });
   if (!process.argv[2] || process.argv[2] === '--neu') { const nur = {}; ALLE.forEach(s => { if (REF[key(s)] !== undefined) nur[key(s)] = REF[key(s)]; }); fs.writeFileSync(CF, JSON.stringify(nur, null, 1)); }
   ALLE.forEach(s => { const m = norm(REF[key(s)] !== undefined ? REF[key(s)] : '(keine Ausgabe)'), j = norm(runJS(s.code)); let d = -1; for (let k = 0; k < Math.max(m.length, j.length); k++) if (m[k] === undefined || j[k] === undefined || !same(m[k], j[k])) { d = k; break; } if (s.lose && d >= 0 && !m.some(l => /^FEHLER/.test(l)) && !j.some(l => /^FEHLER/.test(l))) return; if (d >= 0) { bad++; console.log(`\n### ${s.id} Zeile ${d + 1}\n  MATLAB : ${(m.slice(d, d + 3)).join('\n           ')}\n  Browser: ${(j.slice(d, d + 3)).join('\n           ')}`); } });

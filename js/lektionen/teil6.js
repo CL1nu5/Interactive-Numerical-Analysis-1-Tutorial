@@ -1,13 +1,13 @@
 K(6, 'Lineare Gleichungssysteme', 'LU, Pivotsuche, Kondition, QR, Cholesky', [
 L('l-lu', 'Gauß-Algorithmus und LU-Zerlegung', 'Teil 6, Folien 3–5', String.raw`
-Der Gauß-Algorithmus formt $Ax=b$ auf Dreiecksform um. Merkst du dir die Faktoren $l_{ij}=\frac{a_{ij}}{a_{jj}}$, hast du nebenbei die Zerlegung $A=L\cdot U$: $L$ mit Einsen auf der Diagonale und den Faktoren darunter, $U$ als obere Dreiecksmatrix.
+Ein lineares Gleichungssystem, kurz **LGS**, schreibt man als $Ax=b$: Matrix $A$ und rechte Seite $b$ sind gegeben, $x$ ist gesucht. Der Gauß-Algorithmus formt es auf Dreiecksform um. Merkst du dir die Faktoren $l_{ij}=\frac{a_{ij}}{a_{jj}}$, hast du nebenbei die Zerlegung $A=L\cdot U$: $L$ mit Einsen auf der Diagonale und den Faktoren darunter, $U$ als obere Dreiecksmatrix.
 ::: info Quelle
 Die Folien verweisen hier auf den JiTT-Lesetext, der für dieses Tutorial nicht vorlag. Der Ablauf unten ist die Standardform.
 :::
 ::: widget lu
 :::
 ### Lösen in zwei Schritten
-Aus $LUx=b$ wird: erst $Ly=b$ von oben nach unten (Vorwärtssubstitution), dann $Ux=y$ von unten nach oben (Rückwärtssubstitution).
+Aus $LUx=b$ wird: erst $Ly=b$ von oben nach unten (Vorwärtssubstitution), dann $Ux=y$ von unten nach oben (Rückwärtssubstitution). Zur Probe berechnet der Code ‹norm(A*x-b)›, die Länge der Abweichung. Sie muss nahe 0 sein.
 ::: code
 A = [2 1 1; 4 3 3; 8 7 9]; b = [4; 10; 24];
 n = 3; U = A; L = eye(n);
@@ -32,7 +32,7 @@ B = [4 1; 10 0; 24 0];
 X = A\B                     % mehrere rechte Seiten auf einmal
 :::
 ::: trick Was ‹A\b› intern tut
-MATLAB schaut sich $A$ an. Dreiecksmatrix: nur einsetzen. Symmetrisch mit positiver Diagonale: Cholesky probieren. Sonst quadratisch: LU mit Pivotsuche. Nicht quadratisch: QR, also kleinste Quadrate. **Nimm nie ‹inv(A)*b›**, das ist langsamer und ungenauer.
+MATLAB schaut sich $A$ an. Dreiecksmatrix: nur einsetzen. Symmetrisch mit positiver Diagonale: Cholesky probieren ([[l-chol]]). Sonst quadratisch: LU mit Pivotsuche ([[l-pivot]]). Nicht quadratisch: QR ([[l-qr]]), das liefert die beste Näherung im Sinn der kleinsten Quadrate ([[a-normal]]). **Nimm nie ‹inv(A)*b›** (‹inv› ist die Inverse), das ist langsamer und ungenauer.
 :::
 ### Speicherstruktur nutzen
 Für $y=Ax$ sind drei Varianten möglich: zwei ‹for›-Schleifen (am langsamsten), zeilenweise ‹y(i) = A(i,:)*x› oder ‹A*x› (am schnellsten). Der Rechenaufwand ist theoretisch gleich, entscheidend ist der Speicherzugriff.
@@ -68,8 +68,8 @@ Die Summe ist ein Skalarprodukt: ‹U(i,i+1:n)*x(i+1:n)›. Für ‹i = n› ist
 `),
 L('l-pivot', 'Pivotsuche', 'Teil 6, Folien 6–10', String.raw`
 Ohne Zeilentausch scheitert Gauß in zwei Fällen:
-- Eine **Null** steht auf der Diagonale, obwohl die Matrix regulär ist.
-- Eine **sehr kleine Zahl** steht auf der Diagonale. Die Faktoren werden riesig und Auslöschung zerstört das Ergebnis.
+- Eine **Null** steht auf der Diagonale, obwohl die Matrix regulär ist (das LGS also genau eine Lösung hat).
+- Eine **sehr kleine Zahl** steht auf der Diagonale. Die Faktoren werden riesig, und beim Runden gehen die kleineren Zahlen verloren ([[f-ausloeschung]]).
 ::: code
 A = [1e-20 1; 1 2]; b = [1; 3];        % exakte Lösung: fast genau [1; 1]
 l = A(2,1)/A(1,1);                     % 1e20
@@ -93,7 +93,7 @@ x = U\(L\(P*b))                        % b mittauschen!
 Dann steckt die Vertauschung in ‹L›, das deshalb keine echte Dreiecksmatrix mehr ist. Für Handrechnungen immer drei Ausgaben verwenden.
 :::
 ### Der Algorithmus von Folie 10
-Statt $P$ zu speichern, merkt man sich nur den Vektor ‹p›. $L$ und $U$ liegen zusammen in $A$.
+Statt $P$ zu speichern, merkt man sich nur den Vektor ‹p›. $L$ und $U$ liegen zusammen in $A$. ‹[~,pos] = max(…)› liefert nur die Position des Maximums. ‹tril› und ‹triu› schneiden am Ende das untere und das obere Dreieck heraus.
 ::: code
 A = [1 2 3; 2 4 8; -1 2 -2]; n = 3;
 p = 1:n;
@@ -112,7 +112,7 @@ L = tril(A,-1) + eye(n)
 U = triu(A)
 :::
 ::: folie Reihenfolge auf Folie 10
-Dort wird zuerst durch ‹A(i,i)› geteilt und erst danach auf null geprüft. Ist die ganze Spalte null, entsteht dabei ‹NaN›. Oben steht die Abfrage deshalb vor der Division.
+Dort wird zuerst durch ‹A(i,i)› geteilt und erst danach auf null geprüft. Ist die ganze Spalte null, entsteht dabei ‹NaN› („Not a Number“, das Ergebnis von 0/0). Oben steht die Abfrage deshalb vor der Division.
 :::
 ::: aufgabe pivot|Lösen mit fertigem p
 Gegeben sind ‹L›, ‹U› und ‹p› zu einer Matrix $A$ mit ‹A(p,:) = L*U›. Löse $Ax=b$, ohne $A$ zu berechnen.
@@ -142,26 +142,30 @@ Was garantiert die Spaltenpivotsuche?
 - $\kappa(L)\cdot\kappa(U)=\kappa(A)$
 + Alle Einträge von $L$ haben höchstens Betrag 1
 - Die Matrix wird symmetrisch
-= Durch das größte Element wird geteilt, also bleiben die Faktoren klein. Die Kondition kann sich trotzdem verschlechtern, dafür gibt es QR.
+= Durch das größte Element wird geteilt, also bleiben die Faktoren klein. Die Kondition ($\kappa$, nächste Lektion) kann sich trotzdem verschlechtern, dafür gibt es QR ([[l-qr]]).
 :::
 `),
 L('l-kondition', 'Normen, Kondition, Residuum', 'Teil 6, Folien 11–20', String.raw`
+Eine **Norm** misst die Größe eines Vektors oder einer Matrix mit einer einzigen Zahl. Es gibt mehrere:
 | Norm | Vektor | Matrix | MATLAB |
 |---|---|---|---|
 | 1 | Summe der Beträge | größte **Spalten**summe | ‹norm(A,1)› |
 | 2 | euklidische Länge | $\sqrt{\lambda_{\max}(A^TA)}$ | ‹norm(A)› oder ‹norm(A,2)› |
 | $\infty$ | größter Betrag | größte **Zeilen**summe | ‹norm(A,inf)› |
 Eselsbrücke: Die 1 steht senkrecht (Spalten), das $\infty$ liegt waagerecht (Zeilen). Eine Matrixnorm misst, wie stark die Matrix einen Vektor höchstens **streckt**.
+
+$\lambda_{\max}$ ist der größte Eigenwert. Zur Erinnerung: $\lambda$ ist ein **Eigenwert** von $A$, wenn es einen Vektor $v\neq0$ mit $Av=\lambda v$ gibt. Die Matrix streckt $v$ dann nur um den Faktor $\lambda$. MATLAB berechnet alle Eigenwerte mit ‹eig(A)›.
 ### Kondition einer Matrix
+Wie bei Funktionen ([[f-kondition]]) sagt die Kondition, wie stark sich Fehler der Eingabe verstärken. Hier ist die Eingabe die rechte Seite $b$ mit dem Fehler $\Delta b$, das Ergebnis die Lösung $x$ mit dem Fehler $\Delta x$. MATLAB berechnet sie mit ‹cond(A)›.
 $$\kappa(A)=\|A\|\cdot\|A^{-1}\|,\qquad\frac{\|\Delta x\|}{\|x\|}\le\kappa(A)\,\frac{\|\Delta b\|}{\|b\|}$$
 Geometrisch: stärkste Streckung geteilt durch schwächste. Im Bild wird aus dem Einheitskreis eine Ellipse. Je flacher sie ist, desto schlechter die Kondition.
 ::: widget ellipse
 :::
 - $\kappa(A)\ge1$, $\kappa(I)=1$, $\kappa(\lambda A)=\kappa(A)$
-- $A$ singulär: $\kappa=\infty$
-- Für orthogonale Matrizen ist $\kappa_2=1$.
+- $A$ singulär (nicht invertierbar): $\kappa=\infty$
+- Für orthogonale Matrizen ($Q^TQ=I$, siehe [[l-qr]]) ist $\kappa_2=1$. Der Index 2 heißt: mit der 2-Norm berechnet.
 ### Kleines Residuum heißt nicht kleiner Fehler
-Residuum $r=b-A\tilde x$, Fehler $e=x-\tilde x$, verbunden durch $r=A\,e$. Das Folienbeispiel:
+Setzt du eine Näherung $\tilde x$ ein, bleibt das **Residuum** $r=b-A\tilde x$ übrig. Das kannst du immer ausrechnen. Den Fehler $e=x-\tilde x$ kennst du nicht, denn dazu bräuchtest du die exakte Lösung. Beide hängen über $r=A\,e$ zusammen. Das Folienbeispiel:
 ::: code
 A = [1 1; 1.00001 1]; b = [2; 2.00001];
 x = [1; 1];                             % exakte Lösung
@@ -178,7 +182,7 @@ Rechnest du mit 16 Stellen und ist $\kappa(A)=10^k$, sind etwa $16-k$ Stellen de
 ::: code
 fprintf('%3s %10s %12s\n','n','cond','Fehler')
 for n = [4 8 12]
-    H = hilb(n); x = ones(n,1);
+    H = hilb(n); x = ones(n,1);         % Hilbert-Matrix: bekannt für extrem schlechte Kondition
     xs = H\(H*x);
     fprintf('%3d %10.1e %12.1e\n', n, cond(H), norm(xs-x)/norm(x));
 end
@@ -197,7 +201,7 @@ Für $A=\begin{pmatrix}1&10^5\\10^5&1\end{pmatrix}$ ist $\kappa(A)\approx1$. Ohn
 Die Kondition exakt zu berechnen ist so teuer wie das Lösen selbst. ‹condest(A)› schätzt sie in der 1-Norm. ‹rcond(A)› liefert ungefähr $1/\kappa_1$, Werte nahe ‹eps› sind ein Alarmzeichen.
 :::
 ::: aufgabe kondhand|Kondition von Hand
-Berechne für $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ die Zeilensummennorm ‹nA›, die Zeilensummennorm der Inversen ‹nInv› und die Kondition ‹k›. Benutze ‹cond› nur zur Kontrolle.
+Berechne für $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ die Zeilensummennorm ‹nA›, die Zeilensummennorm der Inversen ‹nInv› und die Kondition ‹k›. Benutze ‹cond› nur zur Kontrolle. ‹sum(A)› summiert jede Spalte, ‹sum(A,2)› jede Zeile.
 --- start
 A = [1 2; 3 4];
 Ainv = [-2 1; 1.5 -0.5];     % 1/det * [d -b; -c a]
@@ -229,7 +233,7 @@ L('l-qr', 'QR-Zerlegung mit Householder', 'Teil 6, Folien 21–34', String.raw`
 Ziel: $A=Q\cdot R$ mit orthogonalem $Q$ und oberer Dreiecksmatrix $R$. Orthogonal heißt $Q^TQ=I$. Solche Matrizen drehen oder spiegeln nur, Längen bleiben gleich. Darum gilt $\kappa_2(A)=\kappa_2(R)$: Die Kondition wird nicht schlechter.
 Lösen von $Ax=b$: $y=Q^Tb$ berechnen, dann $Rx=y$ rückwärts einsetzen.
 ### Householder: Spalte für Spalte spiegeln
-Spiegle die erste Spalte $a$ so, dass sie auf die erste Achse fällt. Unterhalb der Diagonale stehen dann Nullen.
+Spiegle die erste Spalte $a$ so, dass sie auf die erste Achse fällt. Unterhalb der Diagonale stehen dann Nullen. In der Formel ist $\operatorname{sgn}$ das Vorzeichen (in MATLAB ‹sign›) und $e_1=(1,0,\dots,0)^T$ der erste Einheitsvektor.
 $$v=a+\operatorname{sgn}(a_1)\|a\|_2\,e_1,\qquad Q_1x=x-\frac{2}{v^Tv}\,v\,(v^Tx)$$
 ::: widget householder
 :::
@@ -250,12 +254,14 @@ A3(2:3,2:3) = A2(2:3,2:3) - 2/(v2'*v2)*v2*(v2'*A2(2:3,2:3))
 R
 :::
 $v^Tx$ ist nur eine Zahl. Klammere deshalb immer ‹v*(v'*A)› und bilde nie die Matrix ‹v*v'›, das wäre viel teurer.
+
+Die Tabelle vergleicht drei Wege zu $Q$ und $R$. Gram-Schmidt macht die Spalten nacheinander senkrecht zueinander, Householder spiegelt, Givens dreht jeweils zwei Zeilen. *Dünn besetzt* heißt eine Matrix, deren Einträge fast alle null sind.
 | Verfahren | Stabil? | Anmerkung |
 |---|---|---|
 | Gram-Schmidt | nein | anschaulich, numerisch instabil |
 | Householder | ja | Standard, $\frac23n^3$ Add. + Mult. |
 | Givens-Rotationen | ja | doppelt so teuer wie Householder, gut bei dünn besetzten Matrizen |
-QR kostet etwa das Doppelte von LU. Dafür ist es stabil und löst auch Ausgleichsprobleme.
+QR kostet etwa das Doppelte von LU. Dafür ist es stabil und löst auch Ausgleichsprobleme ([[a-qr]]).
 ::: trick Einzelne Rotation
 ‹[G,y] = planerot([a;b])› liefert die Givens-Rotation, die ‹b› zu null macht.
 :::
@@ -295,8 +301,8 @@ $Q^{-1}=Q^T$, also ‹Q'*b›.
 :::
 `),
 L('l-chol', 'Cholesky und die richtige Methode', 'Teil 6, Folien 35–40', String.raw`
-Eine symmetrische Matrix heißt **positiv definit**, wenn $x^TAx>0$ für alle $x\ne0$. Gleichwertig dazu sind:
-- Alle Eigenwerte sind positiv.
+Eine symmetrische Matrix ($A=A^T$) heißt **positiv definit**, wenn $x^TAx>0$ für alle $x\ne0$. Gleichwertig dazu sind:
+- Alle Eigenwerte sind positiv (Eigenwerte: siehe [[l-kondition]]).
 - Alle Hauptminoren sind positiv (führende Unterdeterminanten).
 - LU ohne Zeilentausch liefert nur positive Diagonalelemente in $U$.
 - Es gibt eine Zerlegung $A=L\cdot L^T$ mit unterer Dreiecksmatrix $L$.
@@ -329,8 +335,8 @@ Folie 34 zählt „Add. + Mult.“ als ein Paar (QR: $\frac23n^3$ Paare), Folie 
 | symmetrisch positiv definit | Cholesky | ‹chol›, ‹A\b› |
 | quadratisch, gut konditioniert | LU mit Pivotsuche | ‹lu›, ‹A\b› |
 | quadratisch, schlecht konditioniert | QR | ‹qr› |
-| mehr Gleichungen als Unbekannte | QR (Teil 7) | ‹A\b› |
-| sehr groß, dünn besetzt | iterativ (Numerik 2) | ‹sparse›, ‹pcg› |
+| mehr Gleichungen als Unbekannte | QR ([[a-qr]]) | ‹A\b› |
+| sehr groß, dünn besetzt (fast nur Nullen) | iterativ, also schrittweise angenähert (Numerik 2) | ‹sparse›, ‹pcg› |
 ::: aufgabe chol1|Cholesky programmieren
 Schreibe ‹cholesky(A)›, das die untere Dreiecksmatrix $L$ mit $A=LL^T$ zurückgibt.
 --- start

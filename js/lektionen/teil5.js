@@ -1,6 +1,8 @@
 K(5, 'Numerische Integration', 'Trapez, Simpson, Gauß, Romberg, adaptiv', [
 L('q-trapez', 'Trapez- und Simpsonregel', 'Teil 5, Folien 3–6 und 11–13', String.raw`
-Idee aller Newton-Cotes-Formeln: Ersetze $f$ durch ein Interpolationspolynom an äquidistanten Stellen und integriere das Polynom exakt.
+Viele Integrale lassen sich nicht mit einer Stammfunktion ausrechnen. Numerische Integration, auch **Quadratur** genannt, nähert sie durch eine gewichtete Summe von Funktionswerten an.
+
+Idee aller **Newton-Cotes-Formeln**: Ersetze $f$ durch ein Interpolationspolynom ([[i-polynom]]) an äquidistanten Stellen (gleicher Abstand) und integriere das Polynom exakt.
 ::: info Quelle
 Die Folien verweisen für die Herleitung auf den JiTT-Lesetext, der für dieses Tutorial nicht vorlag. Hier steht die übliche Lehrbuchform.
 :::
@@ -87,13 +89,13 @@ Für $N=1$ ist ‹x(2:N)› leer, ‹sum› ergibt dann 0. Das passt.
 :::
 `),
 L('q-fehler', 'Ordnung, Fehlerschranke, Stabilität', 'Teil 5, Folien 5–14', String.raw`
-Eine Formel hat die **polynomiale Ordnung** $q$, wenn sie alle Polynome bis zum Grad $q-1$ exakt integriert. Trapez: $q=2$. Simpson: $q=4$, obwohl nur eine Parabel dahintersteckt. Aus Symmetrie wird auch $x^3$ exakt.
+Eine Formel hat die **polynomiale Ordnung** $q$, wenn sie alle Polynome bis zum Grad $q-1$ exakt integriert. Trapez: $q=2$. Simpson: $q=4$, obwohl nur eine Parabel dahintersteckt. Aus Symmetrie wird auch $x^3$ exakt. Die Tabelle zeigt, wie groß der Fehler höchstens ist:
 | | einfach | zusammengesetzt |
 |---|---|---|
 | Trapez | $\frac{(b-a)^3}{12}\max\lvert f''\rvert$ | $\frac{h^2}{12}(b-a)\max\lvert f''\rvert$ |
 | Simpson | $\frac{(b-a)^5}{2880}\max\lvert f^{(4)}\rvert$ | $\frac{h^4}{2880}(b-a)\max\lvert f^{(4)}\rvert$ |
 ### Klausurklassiker: Wie viele Intervalle brauche ich?
-Gesucht ist $N$, sodass der Trapezfehler für $\int_0^1e^{x}dx$ höchstens $10^{-4}$ beträgt. Schranke nach $h$ auflösen:
+Gesucht ist $N$, sodass der Trapezfehler für $\int_0^1e^{x}dx$ höchstens $10^{-4}$ beträgt. Diese erlaubte Abweichung heißt Toleranz, kurz TOL. $M_2$ ist das Maximum von $|f''|$, und $\lceil\;\rceil$ bedeutet aufrunden (in MATLAB ‹ceil›). Schranke nach $h$ auflösen:
 $$\frac{h^2}{12}(b-a)M_2\le\text{TOL}\;\Rightarrow\;h\le\sqrt{\frac{12\,\text{TOL}}{(b-a)M_2}},\quad N=\left\lceil\frac{b-a}{h}\right\rceil$$
 ::: code
 a = 0; b = 1; TOL = 1e-4; M2 = exp(1);
@@ -103,7 +105,9 @@ x = linspace(a,b,N+1);
 abs(trapz(x,exp(x)) - (exp(1)-1))       % tatsächlicher Fehler: unter TOL
 :::
 ### Warum nicht einfach höherer Grad?
-Schreibe $I(f)=(b-a)\sum\alpha_if(x_i)$. Fehler $\varepsilon$ in den Funktionswerten wirken höchstens mit dem Faktor $\sum|\alpha_i|$. Weil Konstanten exakt integriert werden, ist $\sum\alpha_i=1$. Sind alle Gewichte positiv, ist auch $\sum|\alpha_i|=1$: stabil. Mit negativen Gewichten wächst die Summe.
+Schreibe $I(f)=(b-a)\sum\alpha_if(x_i)$. Die Vorfaktoren $\alpha_i$ heißen **Gewichte**. Fehler $\varepsilon$ in den Funktionswerten wirken höchstens mit dem Faktor $\sum|\alpha_i|$. Weil Konstanten exakt integriert werden, ist $\sum\alpha_i=1$. Sind alle Gewichte positiv, ist auch $\sum|\alpha_i|=1$: Die Formel ist stabil, sie verstärkt Fehler nicht ([[f-kondition]]). Mit negativen Gewichten wächst die Summe.
+
+Der Code bestimmt die Gewichte aus der Forderung, dass $1,x,\dots,x^n$ exakt integriert werden. ‹vander› erzeugt dafür die Vandermonde-Matrix aus [[i-polynom]] (höchste Potenz links), ‹flipud› dreht die Reihenfolge der Zeilen um.
 ::: code
 fprintf('%3s %12s %14s\n','n','min Gewicht','Summe |Gew.|')
 for n = 1:12
@@ -141,7 +145,7 @@ Eine Quadraturformel integriert $1, x, x^2, x^3$ exakt, $x^4$ nicht. Welche poly
 :::
 `),
 L('q-gauss', 'Gauß-Quadratur', 'Teil 5, Folien 16–20', String.raw`
-Newton-Cotes gibt die Stützstellen vor und wählt nur die Gewichte. Gauß wählt **beides** optimal. Mit $n+1$ Stützstellen erreichst du damit die Ordnung $2n+2$, exakt sind also alle Polynome bis Grad $2n+1$.
+Newton-Cotes gibt die Stützstellen vor und wählt nur die Gewichte. Gauß wählt **beides** optimal. Mit $n+1$ Stützstellen erreichst du damit die Ordnung $2n+2$, exakt sind also alle Polynome bis Grad $2n+1$ (Ordnung wie in [[q-fehler]]). Die Tilde in der Tabelle markiert Werte für das Standardintervall $[-1,1]$.
 | $n$ | Stützstellen $\tilde x_k$ auf $[-1,1]$ | Gewichte $\tilde\alpha_k$ | Ordnung |
 |---|---|---|---|
 | 0 | $0$ | $2$ | 2 |
@@ -161,7 +165,7 @@ exakt = integral(f,a,b);
 fprintf('Fehler Gauß %.1e, Simpson %.1e\n', abs(G-exakt), abs(S-exakt))
 :::
 ### Woher kommen die Stützstellen?
-Es sind die Nullstellen der Legendre-Polynome $P_1=x$, $P_2=\frac12(3x^2-1)$, $P_3=\frac12(5x^3-3x)$.
+Es sind die Nullstellen der Legendre-Polynome $P_1=x$, $P_2=\frac12(3x^2-1)$, $P_3=\frac12(5x^3-3x)$. ‹roots(p)› berechnet alle Nullstellen eines Polynoms aus seinen Koeffizienten (höchste Potenz zuerst), ‹sort› ordnet sie der Größe nach.
 ::: code
 x = sort(roots([5/2 0 -3/2 0]))         % Nullstellen von P_3
 V = [ones(1,3); x'; x'.^2];             % exakt für 1, x, x^2
@@ -171,7 +175,7 @@ w = V\[2; 0; 2/3]                       % Integrale von 1, x, x^2 über [-1,1]
 Dort steht „Nullstellen des $n$-ten Legendre-Polynoms“ für die $n+1$ Stellen $x_0,\dots,x_n$. $P_n$ hat aber nur $n$ Nullstellen. Zur Tabelle auf Folie 19 passt $P_{n+1}$: Für $n=1$ sind $\pm\sqrt{1/3}$ die Nullstellen von $P_2$. Frag im Zweifel nach, welche Zählung in der Klausur gilt.
 :::
 ::: merke Vor- und Nachteile
-**Plus:** höchste Ordnung bei gegebener Anzahl, alle Gewichte positiv, also stabil. **Minus:** Beim Halbieren von $h$ kann kein alter Funktionswert wiederverwendet werden, und Randpunkte fehlen. Gauß-Lobatto nimmt die Ränder dazu, Gauß-Kronrod verwendet alte Punkte weiter.
+**Plus:** höchste Ordnung bei gegebener Anzahl, alle Gewichte positiv, also stabil. **Minus:** Beim Halbieren von $h$ kann kein alter Funktionswert wiederverwendet werden, und Randpunkte fehlen. Zwei Varianten beheben das: **Gauß-Lobatto** nimmt die Ränder dazu, **Gauß-Kronrod** ergänzt neue Punkte so, dass die alten weiterverwendet werden. MATLABs ‹integral› arbeitet damit ([[q-adaptiv]]).
 :::
 ::: aufgabe gauss2|Zwei-Punkt-Gauß programmieren
 Schreibe ‹gauss2(f,a,b)› mit den zwei Gauß-Punkten ($n=1$). Teste, dass $\int_0^2x^3dx=4$ exakt herauskommt.
@@ -202,9 +206,9 @@ Beide Gewichte sind 1, nach dem Umrechnen $\frac{b-a}{2}$.
 L('q-romberg', 'Romberg-Verfahren', 'Teil 5, Folien 21–28', String.raw`
 Die Trapezsumme hat für glatte $f$ eine Entwicklung nur in **geraden** Potenzen:
 $$T_h=I+c_2h^2+c_4h^4+c_6h^6+\dots$$
-Aus $T_h$ und $T_{h/2}$ kannst du den $h^2$-Term wegkombinieren, danach den $h^4$-Term und so weiter:
+$I$ ist das exakte Integral, die $c_i$ sind feste, unbekannte Zahlen. Mit der Extrapolation aus [[d-ordnung]] wirst du die Fehlerterme nacheinander los. Aus $T_h$ und $T_{h/2}$ kannst du den $h^2$-Term wegkombinieren, danach den $h^4$-Term und so weiter. Das hochgestellte $(k)$ ist keine Potenz, sondern zählt die Extrapolationen:
 $$T_h^{(k)}=\frac{2^{2k}\,T_{h/2}^{(k-1)}-T_h^{(k-1)}}{2^{2k}-1}$$
-Das ergibt die Vorfaktoren $\frac{4\cdot\text{neu}-\text{alt}}{3}$, $\frac{16\cdot\text{neu}-\text{alt}}{15}$, $\frac{64\cdot\text{neu}-\text{alt}}{63}$. Spalte $k$ hat die Ordnung $2k+2$, Spalte 1 ist genau die Simpsonregel.
+Die Ergebnisse stehen in einem Dreiecksschema, dem **Tableau**: jede Zeile halbiert $h$, jede Spalte extrapoliert einmal mehr. Das ergibt die Vorfaktoren $\frac{4\cdot\text{neu}-\text{alt}}{3}$, $\frac{16\cdot\text{neu}-\text{alt}}{15}$, $\frac{64\cdot\text{neu}-\text{alt}}{63}$. Spalte $k$ hat die Ordnung $2k+2$, Spalte 1 ist genau die Simpsonregel. Das Beispiel berechnet $\int_0^1\frac{1}{1+x}dx=\ln2$, in MATLAB ‹log(2)›.
 ::: code
 f = @(x) 1./(1+x); a = 0; b = 1; m = 4;
 R = zeros(m);
@@ -265,7 +269,7 @@ Welche Ordnung hat die dritte Spalte $T^{(2)}$ im Romberg-Tableau?
 :::
 `),
 L('q-adaptiv', 'Adaptive Verfahren und integral', 'Teil 5, Folien 29–34', String.raw`
-Adaptive Verfahren machen das Intervall nur dort klein, wo es nötig ist. Dazu brauchen sie eine Fehlerschätzung **ohne** die exakte Lösung: Vergleiche eine grobe und eine feine Rechnung.
+Adaptive Verfahren machen das Intervall nur dort klein, wo es nötig ist. Dazu brauchen sie eine Fehlerschätzung **ohne** die exakte Lösung: Vergleiche eine grobe und eine feine Rechnung. $S_h$ ist dabei die Simpsonregel und $q$ ihre polynomiale Ordnung aus [[q-fehler]], also $q=4$.
 $$I-S_h\approx\frac{2^q}{2^q-1}\left(S_{h/2}-S_h\right)$$
 ### Algorithmus mit Simpson ($q=4$)
 1. Berechne $S^{(0)}$ auf $[a,b]$ und $S^{(1)}$ als Summe der beiden Hälften.
@@ -295,6 +299,7 @@ end
 :::
 Das Halbieren der Toleranz ist sehr vorsichtig, der echte Fehler liegt meist weit darunter. Viele Programme lassen es deshalb weg.
 ### Was du in der Praxis tippst
+‹integral› rechnet, bis der geschätzte Fehler klein genug ist. Wie klein, legst du mit ‹'AbsTol'› (erlaubter absoluter Fehler) und ‹'RelTol'› (erlaubter relativer Fehler) fest, es genügt eine der beiden Bedingungen. ‹Inf› steht für unendlich.
 ::: code
 f = @(x) exp(-x.^2);
 integral(f,0,1)
@@ -305,14 +310,14 @@ fprintf('quadgk: %.10f\n',Q)
 :::
 | Befehl | Verfahren | Hinweis |
 |---|---|---|
-| ‹integral› | adaptiv, Gauß-Kronrod | Standard |
+| ‹integral› | adaptiv, Gauß-Kronrod ([[q-gauss]]) | Standard |
 | ‹quadgk› | adaptiv, Gauß-Kronrod | gibt Fehlerschranke zurück |
 | ‹quad› | adaptiv, Simpson | auf den Folien genannt, veraltet |
 | ‹quadl› | adaptiv, Lobatto | auf den Folien genannt, veraltet |
 | ‹trapz› | Trapez | für Messdaten |
 | ‹integral2› | zweidimensional | $\iint f(x,y)\,dy\,dx$ |
 ::: achtung Punkte nicht vergessen
-‹integral› übergibt einen ganzen Vektor. ‹integral(@(x) x^2,0,1)› bricht mit „Incorrect dimensions for raising a matrix to a power“ ab. Richtig: ‹x.^2›. Geht es nicht elementweise, hilft ‹'ArrayValued',true›.
+‹integral› übergibt einen ganzen Vektor. ‹integral(@(x) x^2,0,1)› bricht mit „Incorrect dimensions for raising a matrix to a power“ ab. Richtig: ‹x.^2›. Geht es nicht elementweise, hilft ‹'ArrayValued',true›: Dann ruft ‹integral› die Funktion für jeden Punkt einzeln auf.
 :::
 ### Welches Verfahren wann?
 - Sehr glatte Funktion: Newton-Cotes oder Gauß mit Romberg.

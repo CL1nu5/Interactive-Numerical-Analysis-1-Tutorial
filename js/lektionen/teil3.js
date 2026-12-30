@@ -1,17 +1,19 @@
 K(3, 'Interpolation', 'Polynome, Runge-Effekt, kubische Splines', [
 L('i-polynom', 'Drei Wege zum Interpolationspolynom', 'Teil 3, Folien 3–4', String.raw`
+**Interpolation** heißt: Gegeben sind Punkte $(x_i,y_i)$, gesucht ist eine Funktion, die genau durch alle hindurchgeht. Damit bekommst du auch Werte zwischen den Punkten. Die $x_i$ heißen **Stützstellen**, die $y_i$ Stützwerte.
+
 Durch $n+1$ Punkte mit verschiedenen $x_i$ geht **genau ein** Polynom vom Grad höchstens $n$. Es gibt drei Wege dorthin. Das Polynom ist immer dasselbe, nur der Rechenweg unterscheidet sich.
 ::: info Quelle
 Die Folie verweist für die Details auf den JiTT-Lesetext, der für dieses Tutorial nicht vorlag. Die Beschreibung hier ist die übliche Lehrbuchform. Vergleiche die Schreibweise mit deinem Lesetext.
 :::
 ### 1. Vandermonde: ein Gleichungssystem
-Ansatz $p(x)=a_0+a_1x+\dots+a_nx^n$. Jeder Punkt liefert eine Gleichung, zusammen $V\cdot a=y$.
+Ansatz $p(x)=a_0+a_1x+\dots+a_nx^n$. Jeder Punkt liefert eine Gleichung, zusammen $V\cdot a=y$. In MATLAB löst der Backslash ‹V\y› so ein lineares Gleichungssystem. Wie er das macht, steht in [[l-lu]].
 ::: code
 x = [0 1 3]'; y = [1 3 7]';
 V = [ones(3,1) x x.^2]      % Vandermonde-Matrix
 a = V\y                     % a0, a1, a2
 :::
-Aufwand $O(n^3)$, und $V$ ist für größere $n$ sehr schlecht konditioniert.
+Aufwand $O(n^3)$ (doppeltes $n$, achtfache Arbeit, siehe [[m-ausgabe]]), und $V$ ist für größere $n$ sehr schlecht konditioniert: Kleine Fehler in $y$ werden stark vergrößert ([[l-kondition]]).
 ### 2. Lagrange: Bausteine, die 0 oder 1 sind
 $$L_k(x)=\prod_{i\neq k}\frac{x-x_i}{x_k-x_i},\qquad p(x)=\sum_{k=0}^{n}y_k\,L_k(x)$$
 $L_k$ ist 1 an der Stelle $x_k$ und 0 an allen anderen Stützstellen. Kein Gleichungssystem nötig.
@@ -43,7 +45,7 @@ end
 D
 c = D(1,:)                           % Newton-Koeffizienten: erste Zeile
 :::
-Hier ist $p(x)=1+2x+1\cdot x(x-1)$. Vorteil: Kommt ein Punkt dazu, ergänzt du nur eine Schrägzeile.
+Hier ist $p(x)=1+2x+1\cdot x(x-1)$. Vorteil: Kommt ein Punkt dazu, ergänzt du nur eine Schrägzeile. „Horner“ in der Tabelle ist das Schema aus [[m-funktionen]].
 | Weg | Koeffizienten | Auswerten | Neuer Punkt |
 |---|---|---|---|
 | Vandermonde | $O(n^3)$ | $O(n)$ Horner | alles neu |
@@ -109,17 +111,17 @@ Erste Differenzen: $\frac{3-2}{2-1}=1$ und $\frac{11-3}{4-2}=4$. Daraus die zwei
 L('i-runge', 'Fehler, Runge und Chebyshev', 'Teil 3, Folien 5–13', String.raw`
 Zwischen den Stützstellen gilt für $x\in[x_0,x_n]$:
 $$|f(x)-p(x)|\le\frac{\max|f^{(n+1)}|}{(n+1)!}\;|x-x_0||x-x_1|\cdots|x-x_n|$$
-Drei Dinge bestimmen die Güte: der Grad $n$, das Maximum der $(n+1)$-ten Ableitung und die Lage der Stützstellen. Bei der Runge-Funktion $f(x)=\frac{1}{1+25x^2}$ wachsen die Ableitungen so schnell, dass ein höherer Grad **schlechter** wird.
+Dabei ist $f^{(n+1)}$ die $(n+1)$-te Ableitung und $\max$ ihr größter Wert auf dem Intervall. Drei Dinge bestimmen die Güte: der Grad $n$, das Maximum der $(n+1)$-ten Ableitung und die Lage der Stützstellen. Bei der Runge-Funktion $f(x)=\frac{1}{1+25x^2}$ wachsen die Ableitungen so schnell, dass ein höherer Grad **schlechter** wird. Das gilt für **äquidistante** Stützstellen, also solche mit gleichem Abstand.
 ::: widget runge
 :::
 ::: code
 f = @(x) 1./(1+25*x.^2);
-t = linspace(-1,1,400);
+t = linspace(-1,1,400);              % feines Gitter zum Zeichnen und Messen
 for n = [4 8 12]
     x = linspace(-1,1,n+1);
     p = polyfit(x,f(x),n);
     plot(t,polyval(p,t)); hold on
-    fprintf('n = %2d: größter Fehler %.3f\n', n, max(abs(polyval(p,t)-f(t))));
+    fprintf('n = %2d: größter Fehler %.3f\n', n, max(abs(polyval(p,t)-f(t))));   % max: größtes Element
 end
 plot(t,f(t),'k--','LineWidth',2); hold off
 legend('n=4','n=8','n=12','f'); ylim([-1 2]); title('Runge-Effekt')
@@ -153,7 +155,7 @@ eA>10*eC ## Chebyshev ist deutlich besser
 ‹j = 0:n;› und dann die Cosinus-Formel direkt mit dem ganzen Vektor.
 :::
 ### Kondition der Polynominterpolation
-Wie wirkt ein kleiner Fehler $\delta y_k$ in einem Datenpunkt? Genau mit dem Faktor $L_k(x)$. Bei vielen äquidistanten Punkten werden diese Faktoren riesig. Für 41 Punkte $x_j=j$ ist am Rand:
+Wie wirkt ein kleiner Fehler $\delta y_k$ in einem Datenpunkt? Genau mit dem Faktor $L_k(x)$. Bei vielen äquidistanten Punkten werden diese Faktoren riesig. Für 41 Punkte $x_j=j$ ist am Rand (‹prod› multipliziert alle Elemente):
 ::: code
 x = 0:40; k = 21; t = 0.5;            % k=21 gehört zu x_20 = 20
 andere = x([1:k-1, k+1:end]);
@@ -177,7 +179,7 @@ $$s_i(x)=a_i+b_i(x-x_i)+c_i(x-x_i)^2+d_i(x-x_i)^3$$
 An den inneren Stützstellen stimmen Wert, erste und zweite Ableitung überein. Das sind $4n-2$ Gleichungen für $4n$ Unbekannte. **Zwei Bedingungen fehlen**, die liefert der Rand.
 ### Rezept (Folie 24)
 1. $a_i=y_i$ ablesen.
-2. Tridiagonales Gleichungssystem für die $c_i$ aufstellen:
+2. Tridiagonales Gleichungssystem (nur die Hauptdiagonale und ihre beiden Nachbarn sind besetzt) für die $c_i$ aufstellen:
 $$h_ic_i+2(h_i+h_{i+1})c_{i+1}+h_{i+1}c_{i+2}=3\,\frac{y_{i+2}-y_{i+1}}{h_{i+1}}-3\,\frac{y_{i+1}-y_i}{h_i}$$
 3. Lösen. Beim **natürlichen Spline** ist $c_0=c_n=0$.
 4. Rest einsetzen:
@@ -187,6 +189,7 @@ $$d_i=\frac{c_{i+1}-c_i}{3h_i},\qquad b_i=\frac{y_{i+1}-y_i}{h_i}-\frac{h_i}{3}(
 ### Einmal komplett durchgerechnet
 Punkte $(0,0),(1,1),(2,0),(3,1)$, also $h_i=1$. Gesucht sind $c_1,c_2$:
 $$\begin{pmatrix}4&1\\1&4\end{pmatrix}\begin{pmatrix}c_1\\c_2\end{pmatrix}=\begin{pmatrix}3(-1)-3(1)\\3(1)-3(-1)\end{pmatrix}=\begin{pmatrix}-6\\6\end{pmatrix}\;\Rightarrow\;c_1=-2,\;c_2=2$$
+Im Code liefert ‹diff(x)› die Differenzen benachbarter Elemente, hier also die $h_i$. ‹A\r› löst das Gleichungssystem.
 ::: code
 x = [0 1 2 3]; y = [0 1 0 1];
 n = numel(x)-1; h = diff(x); s = diff(y)./h;      % s: Steigungen
@@ -198,7 +201,7 @@ b = s - h/3.*(c(2:end) + 2*c(1:end-1))
 a = y(1:n)
 :::
 ::: merke Aufwand
-Das System ist tridiagonal und diagonaldominant, Lösen kostet nur $O(n)$. Für ein beliebiges volles $3n\times3n$-System wären es $O(n^3)$. Eine Stelle auswerten kostet $O(\log n)$, weil zuerst das richtige Intervall gesucht werden muss.
+Das System ist tridiagonal und diagonaldominant (in jeder Zeile ist das Diagonalelement betragsmäßig größer als alle anderen zusammen). Deshalb geht es ohne Zeilentausch, und Lösen kostet nur $O(n)$. Für ein beliebiges volles $3n\times3n$-System wären es $O(n^3)$. Eine Stelle auswerten kostet $O(\log n)$, weil zuerst das richtige Intervall gesucht werden muss.
 :::
 ### Warum sind Splines so glatt?
 Unter allen zweimal stetig differenzierbaren Funktionen, die durch die Punkte gehen, minimiert der natürliche Spline $\int (s'')^2dx$. Er hat die geringste Gesamtkrümmung, wie eine biegsame Holzleiste im Schiffbau.
@@ -236,7 +239,7 @@ Warum braucht ein kubischer Spline zwei zusätzliche Bedingungen?
 :::
 `),
 L('i-routinen', 'Randbedingungen und MATLAB-Routinen', 'Teil 3, Folien 25–33', String.raw`
-Die zwei fehlenden Gleichungen kannst du verschieden wählen:
+Die zwei fehlenden Gleichungen kannst du verschieden wählen. Eine *Toolbox* in der Tabelle ist ein Zusatzpaket, das nicht zum Grundumfang von MATLAB gehört.
 | Typ | Bedingung | In MATLAB |
 |---|---|---|
 | natürlich | $s''(x_0)=s''(x_n)=0$, also $c_0=c_n=0$ | selbst programmieren (‹csape› braucht die Curve Fitting Toolbox) |
@@ -259,7 +262,7 @@ legend('spline','pchip','linear','Daten'); grid on
 | ‹pchip› | einmal stetig differenzierbar, schwingt nicht über | monotone Daten, Sprünge |
 | ‹makima› | Kompromiss zwischen beiden | gemischte Daten |
 ::: trick Koeffizienten direkt ablesen
-‹pp = spline(x,y)› ohne dritte Eingabe liefert die Teilpolynome. In ‹pp.coefs› steht pro Zeile ein Intervall, höchste Potenz zuerst: $[d_i\;c_i\;b_i\;a_i]$. Auswerten mit ‹ppval(pp,xq)›.
+‹pp = spline(x,y)› ohne dritte Eingabe liefert die Teilpolynome. ‹pp› ist eine *Struktur*, eine Variable mit benannten Fächern, auf die du mit einem Punkt zugreifst. Im Fach ‹pp.coefs› steht pro Zeile ein Intervall, höchste Potenz zuerst: $[d_i\;c_i\;b_i\;a_i]$. Auswerten mit ‹ppval(pp,xq)›.
 :::
 ::: code
 pp = spline([0 1 2 3],[0 1 0 1]);
@@ -276,9 +279,9 @@ fprintf('Fehler eingespannt: %.4f\nFehler not-a-knot: %.4f\n', ...
     max(abs(ppval(s,t)-sin(t))), max(abs(ppval(n,t)-sin(t))))
 :::
 ### Fehler
-Mit $H=\frac{h_{\max}}{h_{\min}}$ gilt $|f(x)-s(x)|\le2H\max|f^{(4)}|\,h_{\max}^4$. Halbe Schrittweite bedeutet also etwa $\frac1{16}$ des Fehlers.
+Mit $H=\frac{h_{\max}}{h_{\min}}$ gilt $|f(x)-s(x)|\le2H\max|f^{(4)}|\,h_{\max}^4$. Halbe Schrittweite bedeutet also etwa $\frac1{16}$ des Fehlers. Den Exponenten 4 nennt man die **Ordnung** des Verfahrens ([[d-ordnung]]).
 ::: aufgabe ordspline|Ordnung nachmessen
-Interpoliere $\sin x$ auf $[0,\pi]$ mit ‹spline› für ‹N = [10 20 40 80]› Teilintervalle. Speichere die maximalen Fehler auf dem Gitter ‹t› in ‹e› und in ‹p› die geschätzten Ordnungen $\log_2(e_k/e_{k+1})$.
+Interpoliere $\sin x$ auf $[0,\pi]$ mit ‹spline› für ‹N = [10 20 40 80]› Teilintervalle. Speichere die maximalen Fehler auf dem Gitter ‹t› in ‹e› und in ‹p› die geschätzten Ordnungen $\log_2(e_k/e_{k+1})$. Bei doppelt so vielen Teilintervallen teilt sich der Fehler durch $2^p$, der Zweierlogarithmus holt das $p$ zurück.
 --- start
 N = [10 20 40 80];
 t = linspace(0,pi,2000);
@@ -305,6 +308,6 @@ $N$ Teilintervalle brauchen ‹N(k)+1› Stützstellen.
 ‹log2(e(1:3)./e(2:4))› teilt jeden Fehler durch den nächsten.
 :::
 ::: info Weitere Ansätze (nur Überblick)
-Hermite-Interpolation (Werte **und** Ableitungen vorgeben), Bézierkurven (Bernsteinpolynome, Computergrafik) und trigonometrische Interpolation mit der FFT. Laut Folie 33 folgt das in Numerik 2.
+Hermite-Interpolation (Werte **und** Ableitungen vorgeben), Bézierkurven (Bernsteinpolynome, Computergrafik) und trigonometrische Interpolation mit der FFT (schnelle Fourier-Transformation). Laut Folie 33 folgt das in Numerik 2.
 :::
 `)]);

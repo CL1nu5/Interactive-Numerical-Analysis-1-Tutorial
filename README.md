@@ -44,6 +44,8 @@ Interaktives Lernprogramm zur Vorlesung Numerik 1. Läuft komplett im Browser, o
 Texte stehen in `L('kennung', 'Titel', 'Quelle', String.raw`…`)`. Im Text gilt:
 
 - `‹x.^2›` ist Code, `$x^2$` eine Formel, `$$…$$` eine abgesetzte Formel, `**fett**`, `*kursiv*`, `### Überschrift`, Listen mit `- ` oder `1. `, Tabellen mit `|`.
+- `[[l-lu]]` verweist auf eine Lektion (angezeigt als „Lektion 6.1“), `[[l-lu|eigener Text]]` mit eigenem Text.
+- Die Liste „Befehle in dieser Lektion“ entsteht automatisch. Die Erklärungen kommen aus `js/signaturen.js` und `js/referenz.js`.
 - Bausteine beginnen mit `::: art` und enden mit `:::` in einer eigenen Zeile:
   - `::: code`: ausführbares Codefeld
   - `::: widget name`: interaktive Grafik aus `widgets.js`
@@ -54,7 +56,7 @@ Texte stehen in `L('kennung', 'Titel', 'Quelle', String.raw`…`)`. Im Text gilt
 ### Prüfen
 
 ```
-node tools/pruefe-aufgaben.js   # ohne MATLAB: Beispiele laufen, Lösungen bestehen die Tests
+node tools/pruefe-aufgaben.js   # ohne MATLAB: Beispiele laufen, Lösungen bestehen die Tests, Befehle sind erklärt, Verweise stimmen
 node tools/abgleich.js          # vergleicht jede Ausgabe mit dem echten MATLAB
 ```
 

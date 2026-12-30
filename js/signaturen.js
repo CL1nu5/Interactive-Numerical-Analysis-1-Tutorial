@@ -26,6 +26,8 @@ cell2mat(c) Cell-Array in Matrix
 cellfun(f, c, …)
 char(x) in Text umwandeln
 chol(A, form?)
+clc() Command Window leeren
+close() Grafikfenster schließen
 circshift(x, k, dim?) Elemente im Kreis verschieben
 class(x) Datentyp
 colorbar() Farbskala anzeigen
@@ -55,11 +57,12 @@ det(A)
 diag(v, k?)
 diff(x, n?)
 disp(x)
+doc() ausführliche Hilfeseite öffnen
 dot(a, b) Skalarprodukt
-double(x) in double umwandeln
+double(x) Standard-Datentyp mit 64 Bit, rund 16 Stellen
 eig(A)
 endsWith(text, ende) endet der Text so?
-eps(x?)
+eps(x?) Abstand von 1 (oder x) zur nächstgrößeren Zahl, etwa 2.2e-16
 erf(x) Fehlerfunktion
 error(text, werte?, …)
 errorbar(x, y, fehler) Punkte mit Fehlerbalken
@@ -91,6 +94,7 @@ fzero(f, x0, optionen?)
 gamma(x) Gammafunktion
 gcd(a, b) größter gemeinsamer Teiler
 gradient(y, h?)
+grid() Gitterlinien ein- oder ausschalten
 hankel(c, r?) Hankel-Matrix
 hilb(n)
 histogram(x, n?) Histogramm
@@ -99,6 +103,7 @@ hypot(a, b) sqrt(a^2 + b^2) ohne Überlauf
 imag(z) Imaginärteil
 inf(m?, n?) unendlich
 Inf(m?, n?) unendlich
+inline() veraltet, nimm stattdessen @(x)
 int2str(x) gerundete Zahl in Text
 integral(f, a, b, name?, wert?) Integral von a bis b; f muss mit Vektoren umgehen
 integral2(f, xa, xb, ya, yb)
@@ -174,6 +179,7 @@ patch(x, y, farbe) gefülltes Vieleck
 pause(sekunden?) warten
 pcg(A, b, tol?, maxit?)
 pchip(x, y, xq?)
+pi() Kreiszahl 3.14159…
 pinv(A)
 planerot(x)
 plot(x, y, stil?, …)
@@ -221,7 +227,7 @@ sgtitle(text) Titel über allen Teilplots
 sign(x) Vorzeichen: -1, 0 oder 1
 sin(x) Sinus, x im Bogenmaß
 sind(x) Sinus, x in Grad
-single(x)
+single(x) Datentyp mit 32 Bit, rund 7 Stellen
 sinh(x) Sinus hyperbolicus
 size(A, dim?)
 sort(x, richtung?) sortieren; 'descend' für absteigend
@@ -260,6 +266,7 @@ timeit(f) Laufzeit von f messen
 title(text) Titel des Plots
 toeplitz(c, r?)
 trace(A) Spur
+toc() Zeit seit tic in Sekunden
 transpose(A) transponieren, wie A.'
 trapz(x?, y)
 tril(A, k?) unteres Dreieck; k = -1 lässt die Diagonale weg
@@ -270,6 +277,7 @@ unique(x) ohne Duplikate, sortiert
 upper(text) in Großbuchstaben
 vander(x)
 var(x) Varianz
+ver() installierte Version und Zusatzpakete anzeigen
 vertcat(A, B, …) untereinander, wie [A; B]
 view(winkel, höhe) Blickrichtung in 3D
 warning(text, werte?, …) Warnung ausgeben

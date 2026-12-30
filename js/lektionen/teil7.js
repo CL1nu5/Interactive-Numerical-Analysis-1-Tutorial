@@ -1,8 +1,10 @@
 K(7, 'Lineare Ausgleichsrechnung', 'Normalengleichung, QR, Regression', [
 L('a-normal', 'Problem aufstellen, Normalengleichung', 'Teil 7, Folien 3–16', String.raw`
-Du hast $m$ Messpunkte $(t_k,b_k)$, aber nur $n<m$ Parameter. Das System $A\alpha=b$ ist überbestimmt und meist unlösbar. Gesucht ist die beste Näherung im Sinn der kleinsten Quadrate:
+Du hast $m$ Messpunkte $(t_k,b_k)$, aber nur $n<m$ Parameter. Das System $A\alpha=b$ ist überbestimmt (mehr Gleichungen als Unbekannte) und meist unlösbar. Gesucht ist die beste Näherung im Sinn der kleinsten Quadrate:
 $$\min_\alpha\|b-A\alpha\|_2$$
-Bei der **Interpolation** geht die Kurve durch alle Punkte. Beim **Ausgleich** geht sie möglichst nah daran vorbei. Das ist richtig, wenn die Daten Messfehler enthalten.
+Übrig bleibt ein Rest $b-A\alpha$, das Residuum ([[l-kondition]]). Seine Länge soll so klein wie möglich werden.
+
+Bei der **Interpolation** ([[i-polynom]]) geht die Kurve durch alle Punkte. Beim **Ausgleich** geht sie möglichst nah daran vorbei. Das ist richtig, wenn die Daten Messfehler enthalten.
 ::: widget ausgleich
 :::
 ### Schritt 1: die Matrix $A$
@@ -25,7 +27,7 @@ residuum = norm(b - A*alpha)            % sqrt(3/10)
 plot(t,b,'o',t,A*alpha,'-'); grid on; legend('Daten','Gerade','Location','northwest')
 :::
 ### Effizient mit Cholesky
-$A^TA$ ist symmetrisch positiv definit. Also: $C=A^TA$, $d=A^Tb$, $C=GG^T$, dann $Gy=d$ und $G^T\alpha=y$. Aufwand $mn^2+\frac13n^3$.
+$A^TA$ ist symmetrisch positiv definit, wenn die Spalten von $A$ linear unabhängig sind. Dann funktioniert die Cholesky-Zerlegung aus [[l-chol]]. Also: $C=A^TA$, $d=A^Tb$, $C=GG^T$, dann $Gy=d$ und $G^T\alpha=y$. Aufwand $mn^2+\frac13n^3$.
 ::: code
 t = [-2 -1 0 1 2]'; b = [1 2 2 3 3]'; A = [ones(5,1) t];
 G = chol(A'*A,'lower');
@@ -33,7 +35,7 @@ y = G\(A'*b);
 alpha = G'\y
 :::
 ::: trick Drei Einzeiler
-‹alpha = A\b› löst das Ausgleichsproblem direkt (intern mit QR). Für Polynome genügt ‹p = polyfit(t,b,1)›, die höchste Potenz steht vorn. ‹[p,S] = polyfit(…)› liefert in ‹S.normr› gleich die Norm des Residuums.
+‹alpha = A\b› löst das Ausgleichsproblem direkt (intern mit QR). Für Polynome genügt ‹p = polyfit(t,b,1)›, die höchste Potenz steht vorn. ‹[p,S] = polyfit(…)› liefert in ‹S.normr› gleich die Norm des Residuums. (‹S› ist eine Struktur mit benannten Fächern, siehe [[i-routinen]].)
 :::
 ::: folie Tippfehler auf Folie 13
 Dort steht $b\in\mathbb R^n$. Richtig ist $b\in\mathbb R^m$: Es gibt so viele Werte wie Messpunkte.
@@ -67,9 +69,9 @@ Welcher Ansatz ist **kein** lineares Ausgleichsproblem?
 :::
 `),
 L('a-qr', 'Lösung mit QR', 'Teil 7, Folien 17–26', String.raw`
-Die Normalengleichung hat einen Haken: $\kappa_2(A^TA)=\kappa_2(A)^2$. Aus $10^{9}$ wird $10^{18}$, dann ist keine Stelle mehr richtig.
+Die Normalengleichung hat einen Haken: $\kappa_2(A^TA)=\kappa_2(A)^2$. Aus $10^{9}$ wird $10^{18}$, dann ist keine Stelle mehr richtig (Faustregel zum Stellenverlust: [[l-kondition]]).
 ### Das Beispiel von Sauer (Folie 18)
-Die Daten stammen exakt aus $1+t+\dots+t^7$. Alle acht Koeffizienten müssten 1 sein.
+Die Daten stammen exakt aus $1+t+\dots+t^7$. Alle acht Koeffizienten müssten 1 sein. ‹t.^(0:7)› verbindet eine Spalte mit einer Zeile, MATLAB bildet dann automatisch alle Kombinationen (mehr in [[t-code]]). ‹warning off› schaltet kurz die Warnung vor der schlechten Kondition stumm.
 ::: code
 t = 2 + 0.2*(0:9)';
 A = t.^(0:7);                           % Vandermonde-Matrix in einer Zeile
@@ -84,7 +86,7 @@ fprintf('cond(A) = %.1e, cond(A''*A) = %.1e\n', cond(A), cond(A'*A))
 :::
 Welche falschen Zahlen die Normalengleichung genau liefert, hängt vom Rechner ab. Auf der Folie stehen andere als hier. Das ist typisch: Übrig sind nur Rundungsfehler.
 ### Lösung über orthogonale Transformation
-Orthogonale Matrizen ändern die 2-Norm nicht. Transformiere $A$ auf Dreiecksform:
+Orthogonale Matrizen ändern die 2-Norm (die Länge) nicht, siehe [[l-qr]]. Transformiere $A$ auf Dreiecksform:
 $$Q^TA=\begin{pmatrix}R\\0\end{pmatrix},\quad Q^Tb=\begin{pmatrix}b_1\\b_2\end{pmatrix}\;\Rightarrow\;R\,\alpha=b_1,\quad\text{Fehler}=\|b_2\|_2$$
 ::: code
 t = [-2 -1 0 1 2]'; b = [1 2 2 3 3]'; A = [ones(5,1) t];
@@ -156,7 +158,9 @@ Damit wird der Fehler im **Logarithmus** minimiert, nicht der ursprüngliche. Da
 $e=C\,h^p$ ist das zweite Modell. ‹p = polyfit(log(h),log(e),1)› liefert in ‹p(1)› die Ordnung aus allen Messwerten auf einmal.
 :::
 ### Große Zahlen vorher skalieren
-Jahreszahlen wie 1950 in der dritten Potenz zerstören die Kondition. Zentriere vorher.
+Jahreszahlen wie 1950 in der dritten Potenz zerstören die Kondition. Zentriere vorher: Mittelwert abziehen und durch die Breite teilen, damit alle Werte nahe 0 liegen.
+
+‹polyfit› macht das selbst, wenn du drei Ausgaben verlangst: In ‹mu› stehen Mittelwert und Standardabweichung. ‹polyval› braucht dieses ‹mu› dann als viertes Argument. Das leere ‹[]› davor überspringt das dritte.
 ::: code
 jahr = (1950:10:2020)'; pop = [2.5 3.0 3.7 4.4 5.3 6.1 7.0 7.8]';   % Milliarden, gerundet
 A = [ones(8,1) jahr jahr.^2 jahr.^3];
@@ -169,9 +173,9 @@ prognose = polyval(p,2030,[],mu)
 ### Überanpassung
 Mehr Parameter machen das Residuum immer kleiner, die Vorhersage aber irgendwann schlechter. Im Grenzfall $n=m$ landest du wieder bei der Interpolation.
 ### Tikhonov-Regularisierung
-Bei schlecht gestellten Problemen bestimmen Messfehler die Lösung. Bestrafe deshalb große Parameter:
+Bei schlecht gestellten Problemen (Gegenteil von gut gestellt, [[f-kondition]]) bestimmen Messfehler die Lösung. Bestrafe deshalb große Parameter:
 $$\min_\alpha\|A\alpha-b\|_2^2+\gamma^2\|\alpha\|_2^2$$
-Das ist wieder ein normales Ausgleichsproblem mit angehängten Zeilen:
+$\gamma$ legt fest, wie stark die Strafe ist. Das ist wieder ein normales Ausgleichsproblem mit angehängten Zeilen (‹rng(1)› macht die Zufallszahlen wiederholbar):
 ::: code
 t = linspace(0,1,12)'; A = t.^(0:9);
 rng(1); b = sin(2*pi*t) + 0.05*(2*rand(12,1)-1);     % gestörte Daten

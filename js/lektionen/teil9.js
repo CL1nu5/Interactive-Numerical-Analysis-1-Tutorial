@@ -18,7 +18,7 @@ V = t.^(0:3)               % Vandermonde-Matrix
 D = abs(t - t')            % alle Abstände |t_i - t_j|
 :::
 ### Funktionen auf jedes Element anwenden
-Ist eine Funktion nicht elementweise geschrieben, hilft ‹arrayfun›. Mehrere Verfahren sammelst du in einer Zelle ‹{…}›.
+Ist eine Funktion nicht elementweise geschrieben, hilft ‹arrayfun›. Mehrere Verfahren sammelst du in einem *Cell-Array* ‹{…}›. Anders als eine Matrix darf es beliebige Dinge enthalten, auch Funktionen. Auf den Inhalt greifst du mit geschweiften Klammern zu: ‹verf{k}›.
 ::: code
 f = @(x) x^2 + 1;                       % ohne Punkt!
 arrayfun(f,1:4)
@@ -28,7 +28,7 @@ for k = 1:2
 end
 :::
 ### Kurzform für Namen und Werte
-Seit R2021a geht ‹plot(x,y,LineWidth=2)› statt ‹plot(x,y,'LineWidth',2)›. Funktionen dürfen seit R2024a an jeder Stelle eines Skripts stehen, vorher nur am Ende.
+MATLAB-Versionen heißen nach Jahr und Halbjahr, a oder b. Seit R2021a geht ‹plot(x,y,LineWidth=2)› statt ‹plot(x,y,'LineWidth',2)›. Funktionen dürfen seit R2024a an jeder Stelle eines Skripts stehen, vorher nur am Ende.
 ### Tasten in der MATLAB-Oberfläche
 | Taste | Wirkung |
 |---|---|
@@ -102,8 +102,8 @@ xm = fminsearch(g,[-1 2])               % Rosenbrock: Minimum ohne Ableitung
 | Differentialgleichung | ‹ode45› | nein |
 | Nichtlineares System | ‹fsolve› | Optimization Toolbox |
 | Exakt rechnen, ableiten, integrieren | ‹syms›, ‹diff›, ‹int› | Symbolic Math Toolbox |
-::: info Was auf deinem Rechner fehlt
-In deiner Installation (R2026b) sind keine Toolboxen eingerichtet. ‹fsolve›, ‹syms› und ‹csape› gehen daher nicht. Über „Add-Ons“ in MATLAB kannst du nachsehen, ob deine Hochschullizenz sie enthält.
+::: info Toolboxen sind Zusatzpakete
+‹fsolve›, ‹syms› und ‹csape› funktionieren nur, wenn das passende Paket installiert ist. In diesem Tutorial fehlen sie. In deinem eigenen MATLAB zeigt ‹ver›, was installiert ist. Über „Add-Ons“ siehst du, ob deine Hochschullizenz mehr enthält.
 :::
 ### Ergebnis plausibel? Vier schnelle Tests
 1. **Einsetzen:** ‹norm(A*x-b)›, ‹f(x)›, Stützstellen nachrechnen.

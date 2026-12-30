@@ -19,4 +19,12 @@ function zerlege(t) {
   flush(); return B;
 }
 root.zerlege = zerlege;
+/* Namen der Befehle, die in einer Lektion vorkommen: Codefelder, Startcode und ‹Code› im Text, aber keine Lösungen und Tipps. Selbst belegte Namen zählen nicht. */
+const ohne = c => c.replace(/"[^"\n]*"|(^|[^\w)\]}'.])'(?:[^'\n]|'')*'/gm, '$1 ').replace(/%.*$/gm, '').replace(/(^|[;,]\s*)(format|close|clear|hold|grid|warning|help|doc)[ \t]+\w[\w \t]*/gm, '$1$2 ');
+root.befehleIn = l => {
+  const N = new Set(), nimm = c => { c = ohne(c); const eigen = new Set([...c.matchAll(/(?:^|[;,(\[~ ])([A-Za-z]\w*)(?=[ \t]*(?:=(?!=)|,[^()\n]*\][ \t]*=(?!=)|\][ \t]*=(?!=)))/gm)].map(m => m[1])); for (const m of c.matchAll(/(^|[^\w.])([A-Za-z]\w*)/g)) if (!eigen.has(m[2]) && (SIGNATUREN[m[2]] || BEFEHLE.some(([, L]) => L.some(b => b[0] === m[2])))) N.add(m[2]); };
+  const text = s => { for (const m of (s || '').matchAll(/‹([^›]*)›/g)) nimm(m[1]); };
+  for (const b of l.b) { if (b.k === 'code') nimm(b.s); else if (b.k === 'aufgabe') { text(b.text); nimm(b.start); } else if (b.k === 'quiz') text(b.q); else text(b.s); }
+  return [...N];
+};
 })(typeof window !== 'undefined' ? window : globalThis);

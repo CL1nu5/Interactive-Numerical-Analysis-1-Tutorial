@@ -14,6 +14,7 @@ const math = (s, d) => { try { return katex.renderToString(s, { displayMode: d, 
 function md(t, inline) {
   const P = []; const keep = x => `\u0001${P.push(x) - 1}\u0002`;
   t = t.replace(/‹([^›]*)›/g, (m, c) => keep(`<code>${esc(c)}</code>`)).replace(/\$\$([\s\S]+?)\$\$/g, (m, c) => '\n' + keep(`<div class="disp" tabindex="0">${math(c, true)}</div>`) + '\n').replace(/\$([^$\n]+?)\$([.,;:!?)]?)/g, (m, c, z) => keep(`<span class="nb">${math(c, false)}${z}</span>`));
+  t = t.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (m, id, x) => byId[id] ? keep(`<a href="#${id}">${x ? esc(x) : 'Lektion ' + byId[id].nr}</a>`) : esc(x || ''));
   const il = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(„])\*([^*\s](?:[^*]*[^*\s])?)\*/g, '$1<em>$2</em>');
   const back = s => { for (let i = 0; i < 3; i++) s = s.replace(/\u0001(\d+)\u0002/g, (m, i) => P[i]); return s; };
   if (inline) return back(il(t));
@@ -86,8 +87,15 @@ function start() {
     h('h2', {}, 'Kapitel'), h('ol', { class: 'kaps' }, ...KAPITEL.map(k => h('li', {}, h('div', { class: 'kk' }, h('h3', {}, `${k.nr}  ${k.titel}`), h('p', {}, k.unter)), h('ul', {}, ...k.lek.map(l => h('li', {}, h('a', { href: '#' + l.id, class: S.fertig[l.id] ? 'fertig' : '' }, l.titel, S.fertig[l.id] ? h('span', { class: 'vh' }, ' (abgeschlossen)') : null))))))),
     h('h2', {}, 'Üben und nachschlagen'), h('dl', { class: 'wdl' }, ...[['labor', 'Eigener Code mit Kommandozeile und Workspace.'], ['training', `${TRAINING.length} Aufgabentypen mit immer neuen Zahlen und vollem Rechenweg, dazu eine Probeklausur.`], ['fragen', `${FRAGEN.length} Fragen, wie sie mündlich oder im Theorieteil kommen können.`], ['abkuerzungen', 'Alle Tricks aus den Lektionen, mit denen du dir Arbeit sparst.'], ['befehle', 'MATLAB-Funktionen zum Suchen.'], ['formeln', 'Alle Formeln der Vorlesung auf einer Seite.'], ['folien', 'Stellen, an denen die Folien ungenau sind.']].map(([a, t]) => h('div', {}, h('dt', {}, h('a', { href: '#' + a }, WERK.find(w => w[0] === a)[1])), h('dd', {}, t)))));
 }
+/* Alle Befehle der Lektion mit Erklärung: zuerst die neuen, dann die bekannten mit Verweis */
+const ERST = {}; LEK.forEach(l => befehleIn(l).forEach(n => ERST[n] = ERST[n] || l.id));
+function befehlsliste(l) {
+  const L = befehleIn(l).map(n => { const s = SIGNATUREN[n], r = REF[n]; return { n, neu: ERST[n] === l.id, a: s && s.p.length ? `${n}(${s.p.join(', ')})` : r && !s ? r[1] : n, t: s && s.t || r && r[2], wo: r && byId[r[3]] && r[3] !== l.id ? r[3] : ERST[n] !== l.id && !(r && r[3] === l.id) ? ERST[n] : null }; }).filter(b => b.t); if (!L.length) return '';
+  const teil = (t, X) => X.length ? [h('h3', {}, t), h('dl', { class: 'bef' }, ...X.map(b => h('div', {}, h('dt', {}, h('code', {}, b.a)), h('dd', {}, b.t.replace(/[.?]?$/, z => z || '.') + ' ', b.wo ? h('a', { href: '#' + b.wo }, `Lektion ${byId[b.wo].nr}`) : null))))] : [];
+  return h('details', { class: 'befl' }, h('summary', {}, `Befehle in dieser Lektion (${L.length})`), L.some(b => b.a.includes('?')) ? h('p', { class: 'klein' }, 'Ein Fragezeichen heißt: Diese Angabe ist optional.') : null, ...teil('Neu', L.filter(b => b.neu)), ...teil('Schon vorgekommen', L.filter(b => !b.neu)));
+}
 function lektion(l) {
-  const k = KAPITEL.find(k => k.nr === l.kap); let c = 0; main.append(h('header', { class: 'sk' }, h('p', { class: 'ort' }, `Kapitel ${k.nr}, ${k.titel}`), h('h1', {}, `${l.nr} ${l.titel}`), l.quelle ? h('p', { class: 'quelle' }, 'Vorlesung: ' + l.quelle) : null));
+  const k = KAPITEL.find(k => k.nr === l.kap); let c = 0; main.append(h('header', { class: 'sk' }, h('p', { class: 'ort' }, `Kapitel ${k.nr}, ${k.titel}`), h('h1', {}, `${l.nr} ${l.titel}`), l.quelle ? h('p', { class: 'quelle' }, 'Vorlesung: ' + l.quelle) : null), befehlsliste(l));
   l.b.forEach((b, i) => { main.append(b.k === 'text' ? T(b.s) : b.k === 'code' ? zelle(`${l.id}:${++c}`, b.s, { label: `Beispiel ${c}` }).el : b.k === 'widget' ? (() => { const d = h('div', { class: 'wid' }); setTimeout(() => { try { WIDGETS[b.n](d); } catch (e) { console.error(b.n, e); d.textContent = 'Diese Grafik konnte nicht geladen werden.'; } }); return d; })() : b.k === 'quiz' ? quiz(b, l, i) : b.k === 'aufgabe' ? aufgabe(b, l) : box(b)); });
   main.append(fuss(l));
 }

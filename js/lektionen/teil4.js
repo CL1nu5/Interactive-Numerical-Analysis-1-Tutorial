@@ -14,8 +14,10 @@ end
 :::
 ### Zwei Fehler, die gegeneinander arbeiten
 $$|e(h)|\le\underbrace{\frac h2\,M}_{\text{Verfahrensfehler}}+\underbrace{\frac{2\varepsilon_f}{h}}_{\text{Rundungsfehler}},\qquad M=\max|f''|$$
-- Der **Verfahrensfehler** kommt vom Abbruch der Taylorreihe und fällt mit $h$.
-- Der **Rundungsfehler** wächst mit $1/h$: Im Zähler stehen zwei fast gleiche Zahlen (Auslöschung), geteilt wird durch etwas Winziges.
+Hier ist $\varepsilon_f$ der absolute Fehler, mit dem die Funktionswerte selbst behaftet sind. Rechnet der Computer $f$ so genau wie möglich, ist $\varepsilon_f\approx|f(x_0)|\cdot\varepsilon_{\text{mach}}$. Dabei ist $\varepsilon_{\text{mach}}\approx1.1\cdot10^{-16}$ die Maschinengenauigkeit, in MATLAB ‹eps/2› ([[f-gleitpunkt]]).
+
+- Der **Verfahrensfehler** kommt vom Abbruch der Taylorreihe $f(x_0+h)=f(x_0)+hf'(x_0)+\frac{h^2}2f''(x_0)+\dots$ nach dem zweiten Summanden und fällt mit $h$.
+- Der **Rundungsfehler** wächst mit $1/h$: Im Zähler stehen zwei fast gleiche Zahlen (Auslöschung, [[f-ausloeschung]]), geteilt wird durch etwas Winziges.
 ::: widget diff
 :::
 ### Die beste Schrittweite
@@ -26,7 +28,7 @@ Für $\sin$ bei $x_0=1$ ergibt das etwa $2.1\cdot10^{-8}$. Mehr als rund 8 richt
 Vorwärtsdifferenz: $h\approx10^{-8}$, also etwa $\sqrt{\varepsilon}$. Zentrale Differenz: $h\approx10^{-5}$, also etwa $\sqrt[3]{\varepsilon}$. Sind die Funktionswerte ungenauer als $10^{-16}$ (Messdaten!), muss $h$ deutlich größer sein.
 :::
 ::: aufgabe hopt|Optimales h bestimmen
-Für $f(x)=e^{x}$ bei $x_0=1$ mit Vorwärtsdifferenz: Berechne die theoretische optimale Schrittweite ‹ht› (mit $\varepsilon_{\text{mach}}$ = ‹eps/2› und $M=|f''(x_0)|$). Finde dann aus ‹h = 10.^(-1:-1:-15)› das ‹hbest› mit dem kleinsten tatsächlichen Fehler.
+Für $f(x)=e^{x}$ bei $x_0=1$ mit Vorwärtsdifferenz: Berechne die theoretische optimale Schrittweite ‹ht› (mit $\varepsilon_{\text{mach}}$ = ‹eps/2› und $M=|f''(x_0)|$). Finde dann aus ‹h = 10.^(-1:-1:-15)› das ‹hbest› mit dem kleinsten tatsächlichen Fehler. ‹[m,i] = min(v)› liefert das kleinste Element ‹m› und seine Position ‹i›.
 --- start
 f = @exp; x0 = 1; exakt = exp(1);
 ht =
@@ -58,7 +60,7 @@ Der Fehler steigt, wenn du $h$ von $10^{-10}$ auf $10^{-12}$ verkleinerst. Warum
 :::
 `),
 L('d-ordnung', 'Höhere Ordnung und Extrapolation', 'Teil 4, Folien 17–20', String.raw`
-Ein Verfahren hat die **Ordnung** $p$, wenn $|e_V(h)|\le K\,h^p+O(h^{p+1})$. Bei Ordnung $p$ teilt eine halbe Schrittweite den Fehler durch $2^p$.
+Ein Verfahren hat die **Ordnung** $p$, wenn für den Verfahrensfehler $e_V$ gilt: $|e_V(h)|\le K\,h^p+O(h^{p+1})$. $K$ ist eine feste Zahl, und $O(h^{p+1})$ steht für Reste, die für kleine $h$ noch schneller verschwinden. Bei Ordnung $p$ teilt eine halbe Schrittweite den Fehler durch $2^p$. In der Tabelle ist $z$ eine unbekannte Stelle in der Nähe von $x_0$ und $\varepsilon_f$ der Fehler der Funktionswerte aus [[d-h]].
 | Formel für $f'(x_0)$ | Verfahrensfehler | Rundungsfehler |
 |---|---|---|
 | $\dfrac{f(x_0+h)-f(x_0)}{h}$ | $h\,\dfrac{f''(z)}{2}$ | $\dfrac{2\varepsilon_f}{h}$ |
@@ -89,7 +91,7 @@ Bei halbierter Schrittweite wird daraus $\log_2(e_1/e_2)$. Diese Formel funktion
 ### Extrapolation: höhere Ordnung geschenkt
 Der zentrale Quotient hat die Entwicklung $D(h)=f'+c_2h^2+c_4h^4+\dots$. Aus $D(h)$ und $D(h/2)$ lässt sich der $h^2$-Term entfernen:
 $$\frac{4D(h/2)-D(h)}{3}=f'+O(h^4)$$
-Genau dieselbe Idee steckt in Teil 5 hinter dem Romberg-Verfahren.
+Das heißt **Extrapolation**: aus zwei groben Ergebnissen auf $h\to0$ schließen. Genau dieselbe Idee steckt hinter dem Romberg-Verfahren ([[q-romberg]]).
 ::: trick Ableitung von Datenpunkten
 Hast du nur Messwerte, liefert ‹gradient(y,h)› zentrale Differenzen (am Rand einseitig) in gleicher Länge wie ‹y›. ‹diff(y)./diff(x)› gibt die Steigungen **zwischen** den Punkten, ein Wert weniger.
 :::

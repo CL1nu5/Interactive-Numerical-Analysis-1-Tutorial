@@ -1,6 +1,8 @@
 K(8, 'Nichtlineare Gleichungen', 'Fixpunkt, Bisektion, Newton, Systeme', [
 L('n-fix', 'Fixpunktiteration', 'Teil 8, Folien 3–13', String.raw`
-Forme $f(x)=0$ in $x=g(x)$ um und iteriere $x_{i+1}=g(x_i)$. Bleibt die Folge stehen, ist $x^*=g(x^*)$ eine Nullstelle von $f$. Umformungen gibt es viele, zum Beispiel immer $g(x)=x+\alpha f(x)$ mit $\alpha\neq0$. **Ob** es konvergiert, hängt von $g$ ab.
+Viele Gleichungen wie $x-e^{-x}-1=0$ lassen sich nicht nach $x$ auflösen. Dann nähert man sich der Lösung schrittweise. Das heißt **Iteration**. Kommen die Werte der Lösung beliebig nahe, **konvergiert** sie, sonst **divergiert** sie.
+
+Forme $f(x)=0$ in $x=g(x)$ um und iteriere $x_{i+1}=g(x_i)$. Bleibt die Folge stehen, ist $x^*=g(x^*)$ eine Nullstelle von $f$. So ein $x^*$ heißt **Fixpunkt**, der Stern markiert die exakte Lösung. Umformungen gibt es viele, zum Beispiel immer $g(x)=x+\alpha f(x)$ mit $\alpha\neq0$. **Ob** es konvergiert, hängt von $g$ ab.
 ::: widget cobweb
 :::
 ::: code
@@ -16,7 +18,7 @@ end
 :::
 ### Konvergenzkriterium
 $$|g'(x)|<1\text{ in einer Umgebung von }x^*\;\Rightarrow\;\text{anziehend, lineare Konvergenz}$$
-Für große $i$ gilt $e_{i+1}\approx|g'(x^*)|\cdot e_i$. Je kleiner $|g'(x^*)|$, desto schneller.
+Der Fehler im Schritt $i$ ist $e_i=|x_i-x^*|$. Für große $i$ gilt $e_{i+1}\approx|g'(x^*)|\cdot e_i$. **Linear** heißt die Konvergenz, weil der Fehler in jedem Schritt mit etwa demselben Faktor schrumpft. Je kleiner $|g'(x^*)|$, desto schneller.
 | $g(x)$ | $\lvert g'(x^*)\rvert$ | Ergebnis |
 |---|---|---|
 | $e^{-x}+1$ | 0.2785 | schnell |
@@ -30,7 +32,7 @@ Für $g_2(x)=-\ln(x-1)$ steht dort $|g_2'(x^*)|=3.7037$. Mit $x^*=1.27846$ ergib
 $|g'(x^*)|<1$: anziehend. $|g'(x^*)|>1$: abstoßend, auch ein sehr guter Startwert hilft nicht. $g'(x^*)<0$: Die Folge springt um den Fixpunkt herum. $g'(x^*)>0$: Sie nähert sich von einer Seite.
 :::
 ::: trick Den besten Faktor $\alpha$ wählen
-Bei $g(x)=x+\alpha f(x)$ ist $g'=1+\alpha f'(x)$. Mit $\alpha=-\frac1{f'(x^*)}$ wird $g'=0$. Setzt du statt $x^*$ das aktuelle $x_i$ ein, hast du das Newton-Verfahren.
+Bei $g(x)=x+\alpha f(x)$ ist $g'=1+\alpha f'(x)$. Mit $\alpha=-\frac1{f'(x^*)}$ wird $g'=0$. Setzt du statt $x^*$ das aktuelle $x_i$ ein, hast du das Newton-Verfahren ([[n-newton]]).
 :::
 ::: aufgabe fix1|Fixpunktiteration programmieren
 Schreibe ‹fixpunkt(g,x0,tol,kmax)›. Sie iteriert, bis $|x_{i+1}-x_i|<$ ‹tol› ist, höchstens aber ‹kmax› Schritte. Rückgabe: letzter Wert ‹x› und Anzahl der Schritte ‹k›.
@@ -64,7 +66,7 @@ Merke dir den alten Wert, bevor du ihn überschreibst.
 `),
 L('n-newton', 'Bisektion und Newton', 'Teil 8, Folien 14–20', String.raw`
 ### Bisektion: langsam, aber sicher
-Voraussetzung: $f$ stetig und $f(a)\cdot f(b)<0$. Halbiere das Intervall und behalte die Hälfte mit dem Vorzeichenwechsel. Der Fehler halbiert sich in jedem Schritt: linear mit $S=\frac12$.
+Voraussetzung: $f$ stetig und $f(a)\cdot f(b)<0$. Halbiere das Intervall und behalte die Hälfte mit dem Vorzeichenwechsel. Der Fehler halbiert sich in jedem Schritt: linear mit dem Faktor $S=\frac12$. $\varepsilon$ ist in der Formel die gewünschte Genauigkeit, nicht die Maschinengenauigkeit:
 $$\text{Schritte für Genauigkeit }\varepsilon:\quad n\ge\log_2\frac{b-a}{\varepsilon}$$
 Zehn Schritte bringen drei Dezimalstellen.
 ### Newton: der Tangente folgen
@@ -83,10 +85,10 @@ end
 Die Zahl der richtigen Stellen **verdoppelt** sich etwa pro Schritt. Das ist quadratische Konvergenz: $|x^*-x_{i+1}|=C\,|x^*-x_i|^2$ mit $C=\left|\frac{f''}{2f'}\right|$.
 Als Fixpunktiteration gesehen ist $g(x)=x-\frac{f(x)}{f'(x)}$ mit $g'(x)=\frac{f(x)f''(x)}{f'(x)^2}$. An der Nullstelle ist $g'(x^*)=0$, falls $f'(x^*)\ne0$. Schneller geht lineare Konvergenz nicht, sie wird quadratisch.
 ::: achtung Nur lokal
-Newton konvergiert sicher nur nahe der Nullstelle. Ist $f'(x_i)$ fast null, schießt die Tangente weit weg. Probier im Bild oben $f(x)=\arctan x$ mit $x_0=1.5$.
+Newton konvergiert sicher nur nahe der Nullstelle. Ist $f'(x_i)$ fast null, schießt die Tangente weit weg. Probier im Bild oben $f(x)=\arctan x$ (in MATLAB ‹atan›) mit $x_0=1.5$.
 :::
 ::: trick ‹fzero› statt selbst programmieren
-‹fzero(f,x0)› sucht in der Nähe von ‹x0›. ‹fzero(f,[a b])› ist sicherer, braucht aber einen Vorzeichenwechsel. Intern kombiniert es Bisektion, Sekante und Interpolation. Für Polynome liefert ‹roots(p)› **alle** Nullstellen, auch komplexe.
+‹fzero(f,x0)› sucht in der Nähe von ‹x0›. ‹fzero(f,[a b])› ist sicherer, braucht aber einen Vorzeichenwechsel. Intern kombiniert es Bisektion, Sekante ([[n-sekante]]) und Interpolation. Für Polynome liefert ‹roots(p)› **alle** Nullstellen, auch komplexe.
 :::
 ::: code
 f = @(x) x - exp(-x) - 1;
@@ -149,9 +151,9 @@ for i = 2:7
     x0 = x1; x1 = x2;
 end
 :::
-Konvergenzordnung etwa 1.62, also superlinear, aber nicht quadratisch. Dafür kostet ein Schritt nur **eine** neue Funktionsauswertung, Newton braucht zwei ($f$ und $f'$).
+Die **Konvergenzordnung** ist der Exponent $p$ in $e_{i+1}\approx C\,e_i^{\,p}$: 1 ist linear, 2 quadratisch. Hier ist sie etwa 1.62, also schneller als linear (*superlinear*), aber nicht quadratisch. Dafür kostet ein Schritt nur **eine** neue Funktionsauswertung, Newton braucht zwei ($f$ und $f'$).
 ### 2. Mehrfache Nullstelle: Newton wird langsam
-Bei einer $m$-fachen Nullstelle ist $g'(x^*)=1-\frac1m$. Die Konvergenz ist nur noch linear. Mit bekanntem $m$ hilft
+Eine Nullstelle ist $m$-fach, wenn sich $f$ dort wie $(x-x^*)^m$ verhält. Bei $m\ge2$ berührt der Graph die Achse nur flach, auch $f'$ ist dort null. Für Newton als Fixpunktiteration ist dann $g'(x^*)=1-\frac1m$. Die Konvergenz ist nur noch linear. Mit bekanntem $m$ hilft
 $$x_{i+1}=x_i-m\cdot\frac{f(x_i)}{f'(x_i)}$$
 ::: code
 f = @(x) (x-1).^3; fs = @(x) 3*(x-1).^2;     % dreifache Nullstelle bei 1
@@ -224,9 +226,10 @@ Ist ‹f1 == f0›, teilst du im nächsten Schritt durch 0. Brich vorher ab.
 L('n-systeme', 'Nichtlineare Gleichungssysteme', 'Teil 8, Folien 28–39', String.raw`
 Aus der Ableitung wird die **Jacobi-Matrix**, aus der Division ein lineares Gleichungssystem:
 $$J(x^{(k)})\cdot\Delta x=-f(x^{(k)}),\qquad x^{(k+1)}=x^{(k)}+\Delta x$$
-Zeile $i$ von $J$ enthält die Ableitungen von $f_i$, Spalte $j$ gehört zu $x_j$.
+Das hochgestellte $(k)$ ist die Nummer des Schritts, keine Potenz, denn der Index unten wird für die Komponenten $x_1,x_2$ gebraucht. Zeile $i$ von $J$ enthält die Ableitungen von $f_i$, Spalte $j$ gehört zu $x_j$.
 ### Das Folienbeispiel
 $$\begin{aligned}x_1+5x_2^2-x_2^3-2x_2&=13\\x_1+x_2^2+x_2^3-14x_2&=29\end{aligned}$$
+In den eckigen Klammern beginnt ein Zeilenumbruch eine neue Matrixzeile, genau wie ein Semikolon.
 ::: code
 F = @(x) [x(1)+5*x(2)^2-x(2)^3-2*x(2)-13
           x(1)+x(2)^2+x(2)^3-14*x(2)-29];
@@ -240,7 +243,7 @@ for k = 1:7
 end
 :::
 ::: merke Aufwand
-Pro Schritt $O(n^3)$ für das LGS und $O(n^2)$ Einträge für die Jacobi-Matrix. Bisektion gibt es im Mehrdimensionalen nicht, als Absicherung bleibt nur die Dämpfung.
+Pro Schritt $O(n^3)$ für das LGS und $O(n^2)$ Einträge für die Jacobi-Matrix. Bisektion gibt es im Mehrdimensionalen nicht, als Absicherung bleibt nur die Dämpfung ([[n-sekante]]).
 :::
 ### Fixpunktiteration mit Systemen
 $x^{(k+1)}=g(x^{(k)})$ konvergiert lokal, wenn der **Spektralradius** (größter Eigenwertbetrag) der Jacobi-Matrix von $g$ am Fixpunkt kleiner als 1 ist.
@@ -262,17 +265,17 @@ for k = 1:10
 end
 :::
 ::: trick Jacobi-Matrix nicht von Hand ableiten
-Spaltenweise mit Differenzenquotienten (Teil 4): Störe eine Variable nach der anderen. Für kleine Systeme ohne Optimization Toolbox geht auch ‹fminsearch(@(x) norm(F(x)),x0)›, das kommt ganz ohne Ableitung aus.
+Spaltenweise mit Differenzenquotienten ([[d-h]]): Störe eine Variable nach der anderen. Für kleine Systeme ohne Optimization Toolbox geht auch ‹fminsearch(@(x) norm(F(x)),x0)›. ‹fminsearch› sucht ein Minimum, und die Länge von $F(x)$ ist genau an der Lösung minimal, nämlich 0. Das kommt ganz ohne Ableitung aus.
 :::
 ::: code
 F = @(x) [x(1)+5*x(2)^2-x(2)^3-2*x(2)-13; x(1)+x(2)^2+x(2)^3-14*x(2)-29];
 x = fminsearch(@(x) norm(F(x)), [3 3])  % nur grob, dafür ohne Ableitung
 :::
 ::: achtung ‹fsolve› braucht die Optimization Toolbox
-Auf deinem MATLAB ist sie nicht installiert, ‹fsolve› meldet dort einen Fehler. Newton selbst zu schreiben sind nur ein paar Zeilen, siehe Aufgabe.
+Dieses Zusatzpaket gehört nicht zum Grundumfang. Ohne es meldet ‹fsolve› einen Fehler, auch hier im Tutorial. Newton selbst zu schreiben sind nur ein paar Zeilen, siehe Aufgabe.
 :::
 ### Anwendung: Optimierung
-Ein Minimum von $r(x_1,x_2)$ hat den Gradienten null. $\nabla r=0$ ist ein nichtlineares Gleichungssystem, seine Jacobi-Matrix ist die **Hesse-Matrix**.
+Der Gradient $\nabla r$ ist der Vektor der partiellen Ableitungen. An einem Minimum von $r(x_1,x_2)$ ist er null. $\nabla r=0$ ist ein nichtlineares Gleichungssystem, seine Jacobi-Matrix ist die **Hesse-Matrix**, die Matrix aller zweiten Ableitungen von $r$.
 ::: aufgabe newtonsys|Newton für Systeme
 Schreibe ‹newtonsys(F,x0,tol,kmax)›, das die Jacobi-Matrix **numerisch** mit Vorwärtsdifferenzen ($h=10^{-7}$) berechnet. Teste es am Schnitt des Kreises $x^2+y^2=4$ mit der Hyperbel $xy=1$.
 --- start
