@@ -8,13 +8,12 @@ x = 5;           % Semikolon: Ausgabe unterdrücken
 y = x^2 - 1      % ohne Semikolon: Ergebnis wird angezeigt
 z = sqrt(y) + sin(pi/2)
 :::
-Drei Regeln decken das meiste ab:
+Diese Regeln decken das meiste ab:
 - ‹%› beginnt einen Kommentar, ‹...› am Zeilenende setzt den Befehl in der nächsten Zeile fort.
 - Namen beginnen mit einem Buchstaben. Groß- und Kleinschreibung zählt: ‹Fehler› und ‹fehler› sind zwei Variablen.
 - Dezimalzahlen brauchen einen Punkt. ‹1,5› sind zwei Befehle: ‹1› und ‹5›.
 - Zehnerpotenzen schreibst du mit ‹e›: ‹1e-12› ist $10^{-12}$, ‹2.5e3› ist 2500. Mit der Eulerschen Zahl hat das nichts zu tun, die bekommst du mit ‹exp(1)›.
 - ‹sqrt› ist die Wurzel, ‹sin› der Sinus im Bogenmaß, ‹pi› die Kreiszahl.
-- ‹round(x)› rundet auf eine ganze Zahl, ‹round(x,2)› auf zwei Nachkommastellen: ‹round(3.14159,2)› ergibt 3.14. Anders als ‹format› ändert das den Wert selbst.
 - Oben in jeder Lektion klappst du unter „Befehle in dieser Lektion“ alle Befehle mit Erklärung auf.
 ### Anzeige ist nicht Genauigkeit
 MATLAB rechnet immer mit rund 16 gültigen Stellen, zeigt aber nur 5 davon. ‹format› ändert ausschließlich die Anzeige.
@@ -49,6 +48,8 @@ sin(pi/6)
 | ‹exist name› | prüfen, ob ein Name schon vergeben ist |
 ::: aufgabe kreis|Kegelvolumen
 Ein Kegel hat den Radius $r=3$ und die Höhe $h=7$. Berechne sein Volumen $V=\frac{1}{3}\pi r^2 h$ in der Variablen ‹V› und runde es in ‹Vr› auf zwei Nachkommastellen.
+
+**Runden:** ‹round(x)› rundet auf eine ganze Zahl, ‹round(x,2)› auf zwei Nachkommastellen. ‹round(3.14159,2)› ergibt zum Beispiel 3.14. Anders als ‹format› ändert das den Wert selbst.
 --- start
 r = 3;
 h = 7;
