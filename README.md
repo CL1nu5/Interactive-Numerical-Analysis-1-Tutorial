@@ -53,6 +53,10 @@ Texte stehen in `L('kennung', 'Titel', 'Quelle', String.raw`…`)`. Im Text gilt
   - `::: quiz`: Frage, dann `- falsch`, `+ richtig`, `= Erklärung`
   - `::: aufgabe id|Titel`: Text, danach Abschnitte `--- start`, `--- loesung`, `--- test` (Zeilen `Ausdruck ## Meldung`), `--- tipp`, `--- verboten`, `--- plot`
 
+### Veröffentlichen
+
+Vor jedem Commit `node tools/version.js` ausführen. Sonst zeigen Browser nach dem Update womöglich noch alte Dateien aus dem Cache.
+
 ### Prüfen
 
 ```
