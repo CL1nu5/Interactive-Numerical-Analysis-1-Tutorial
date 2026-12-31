@@ -281,7 +281,7 @@ fprintf('Fehler eingespannt: %.4f\nFehler not-a-knot: %.4f\n', ...
 ### Fehler
 Mit $H=\frac{h_{\max}}{h_{\min}}$ gilt $|f(x)-s(x)|\le2H\max|f^{(4)}|\,h_{\max}^4$. Halbe Schrittweite bedeutet also etwa $\frac1{16}$ des Fehlers. Den Exponenten 4 nennt man die **Ordnung** des Verfahrens ([[d-ordnung]]).
 ::: aufgabe ordspline|Ordnung nachmessen
-Interpoliere $\sin x$ auf $[0,\pi]$ mit ‹spline› für ‹N = [10 20 40 80]› Teilintervalle. Speichere die maximalen Fehler auf dem Gitter ‹t› in ‹e› und in ‹p› die geschätzten Ordnungen $\log_2(e_k/e_{k+1})$. Bei doppelt so vielen Teilintervallen teilt sich der Fehler durch $2^p$, der Zweierlogarithmus holt das $p$ zurück.
+Interpoliere $\sin x$ auf $[0,\pi]$ mit ‹spline› für ‹N = [10 20 40 80]› Teilintervalle. Speichere die maximalen Fehler auf dem Gitter ‹t› in ‹e› und in ‹p› die geschätzten Ordnungen $\log_2(e_k/e_{k+1})$. Bei doppelt so vielen Teilintervallen teilt sich der Fehler durch $2^p$, der Zweierlogarithmus (in MATLAB ‹log2›) holt das $p$ zurück.
 --- start
 N = [10 20 40 80];
 t = linspace(0,pi,2000);

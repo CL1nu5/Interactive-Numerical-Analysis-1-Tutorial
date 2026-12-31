@@ -7,6 +7,10 @@ for (const s of S) { let o = ''; const I = new Interp({ out: t => o += t, limit:
 for (const f of ['referenz', 'signaturen']) require(path.join(__dirname, '..', 'js', f + '.js'));
 const LEK = globalThis.KAPITEL.flatMap(k => k.lek), IDS = new Set(LEK.map(l => l.id)), B = new Interp({ out() { } }).B, DA = new Set([...Object.keys(globalThis.SIGNATUREN), ...globalThis.BEFEHLE.flatMap(([, L]) => L.map(b => b[0]))]);
 const alles = globalThis.SIGNATUREN; for (const n in B) if (!DA.has(n)) alles[n] = { p: [], t: '' };
-for (const l of LEK) { for (const n of globalThis.befehleIn(l)) if (!DA.has(n) && !/^[ij]$/.test(n)) { bad++; console.log(l.nr, 'Befehl ohne Erklärung:', n); }
+const BEKANNT = new Set();
+for (const l of LEK) { globalThis.befehleIn(l).forEach(n => BEKANNT.add(n));
+  /* Was eine Lösung braucht, muss bis dahin vorgekommen sein (Tipps zählen nicht) */
+  for (const b of l.b) if (b.k === 'aufgabe') for (const n of globalThis.befehleIn({ b: [{ k: 'code', s: b.loesung }] })) if (!BEKANNT.has(n) && !/^[ij]$/.test(n)) { bad++; console.log(l.nr, `Aufgabe ${b.id} braucht einen noch nicht erklärten Befehl:`, n); }
+  for (const n of globalThis.befehleIn(l)) if (!DA.has(n) && !/^[ij]$/.test(n)) { bad++; console.log(l.nr, 'Befehl ohne Erklärung:', n); }
   for (const m of JSON.stringify(l.b).matchAll(/\[\[([a-z]+-[a-z]+)(?:\|[^\]]+)?\]\]/g)) if (!IDS.has(m[1])) { bad++; console.log(l.nr, 'Verweis ohne Ziel:', m[1]); } else if (m[1] === l.id) { bad++; console.log(l.nr, 'Verweis auf sich selbst'); } }
 console.log(`${S.length} Codestücke geprüft, ${bad} Probleme`);

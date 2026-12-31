@@ -111,7 +111,7 @@ xm = fminsearch(g,[-1 2])               % Rosenbrock: Minimum ohne Ableitung
 3. **Stören:** Eingabe um $10^{-8}$ ändern. Springt das Ergebnis, ist das Problem schlecht konditioniert.
 4. **Einfacher Fall:** Trapez muss Geraden exakt integrieren, Simpson $x^3$, Splines Geraden exakt treffen.
 ::: aufgabe pruef|Alles in einem
-Kontrolliere eine Handrechnung: Das LGS $\begin{pmatrix}3&1\\1&2\end{pmatrix}x=\begin{pmatrix}9\\8\end{pmatrix}$ soll die Lösung $(2,3)^T$ haben. Berechne ‹r› (Norm des Residuums), ‹k› (Kondition in der 1-Norm) und ‹pd› (‹true›, falls positiv definit).
+Kontrolliere eine Handrechnung: Das LGS $\begin{pmatrix}3&1\\1&2\end{pmatrix}x=\begin{pmatrix}9\\8\end{pmatrix}$ soll die Lösung $(2,3)^T$ haben. Berechne ‹r› (Norm des Residuums), ‹k› (Kondition in der 1-Norm) und ‹pd› (‹true›, falls positiv definit). ‹all(v>0)› ist ‹true›, wenn alle Elemente von ‹v› positiv sind.
 --- start
 A = [3 1; 1 2]; b = [9; 8]; x = [2; 3];
 r =

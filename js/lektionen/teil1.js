@@ -13,7 +13,9 @@ Drei Regeln decken das meiste ab:
 - Namen beginnen mit einem Buchstaben. Groß- und Kleinschreibung zählt: ‹Fehler› und ‹fehler› sind zwei Variablen.
 - Dezimalzahlen brauchen einen Punkt. ‹1,5› sind zwei Befehle: ‹1› und ‹5›.
 - Zehnerpotenzen schreibst du mit ‹e›: ‹1e-12› ist $10^{-12}$, ‹2.5e3› ist 2500. Mit der Eulerschen Zahl hat das nichts zu tun, die bekommst du mit ‹exp(1)›.
-- ‹sqrt› ist die Wurzel, ‹sin› der Sinus im Bogenmaß, ‹pi› die Kreiszahl. Oben in jeder Lektion klappst du unter „Befehle in dieser Lektion“ alle Befehle mit Erklärung auf.
+- ‹sqrt› ist die Wurzel, ‹sin› der Sinus im Bogenmaß, ‹pi› die Kreiszahl.
+- ‹round(x)› rundet auf eine ganze Zahl, ‹round(x,2)› auf zwei Nachkommastellen: ‹round(3.14159,2)› ergibt 3.14. Anders als ‹format› ändert das den Wert selbst.
+- Oben in jeder Lektion klappst du unter „Befehle in dieser Lektion“ alle Befehle mit Erklärung auf.
 ### Anzeige ist nicht Genauigkeit
 MATLAB rechnet immer mit rund 16 gültigen Stellen, zeigt aber nur 5 davon. ‹format› ändert ausschließlich die Anzeige.
 ::: code
